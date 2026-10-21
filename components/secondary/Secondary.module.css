@@ -96,7 +96,7 @@
 .step::before { counter-increment: steps; content: counter(steps); display: grid; place-items: center; width: 30px; height: 30px; color: white; background: #174b39; border-radius: 50%; font-size: 12px; font-weight: 800; }
 .step h3 { margin: 1px 0 6px; font-size: 14px; }
 .step p { margin: 0; color: #65736c; font-size: 13px; line-height: 1.55; }
-.footer { max-width: 1240px; margin: 0 auto; padding: 26px clamp(18px, 4vw, 48px) 40px; color: #66746c; border-top: 1px solid #ccd3ca; font-size: 11px; line-height: 1.55; }
+.footer { max-width: 1240px; margin: 0 auto; padding: 26px clamp(18px, 4vw, 48px) 40px; color: #526159; border-top: 1px solid #ccd3ca; font-size: 11px; line-height: 1.55; }
 @media (max-width: 840px) { .hero, .pageIntro, .sectionHead { grid-template-columns: 1fr; } .grid3, .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { align-items: start; } }
 @media (max-width: 600px) { .nav { align-items: flex-start; flex-wrap: wrap; gap: 12px; } .navLinks { width: 100%; margin-left: 0; overflow-x: auto; padding-bottom: 5px; } .navLinks a { flex: 0 0 auto; } .demoLabel { margin-left: auto; } .main { padding-top: 18px; } .hero { padding-top: 34px; } .grid2, .grid3, .grid4, .compare, .formGrid { grid-template-columns: 1fr; } .compare > div + div { border-left: 0; border-top: 1px solid #cdd5cd; } .section { padding: 50px 0; } .workbenchHead { flex-direction: column; } .checkRow { grid-template-columns: 24px 1fr; } .checkRow > :last-child { grid-column: 2; } }
 @media (prefers-reduced-motion: reduce) { .toggle::after { transition: none; } }
