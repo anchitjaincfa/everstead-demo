@@ -21,6 +21,7 @@ interface DemoContextValue {
   now: string;
   persona: PersonaId;
   personaLabel: string;
+  resetVersion: number;
   resetDemo: () => void;
   setPersona: (persona: PersonaId) => void;
   shiftClock: (days: number) => void;
@@ -32,6 +33,7 @@ export function DemoProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [cases, setCases] = useState<readonly CaseFile[]>(seedCases);
   const [persona, setPersona] = useState<PersonaId>("intake_coordinator");
   const [now, setNow] = useState(FIXED_DEMO_NOW);
+  const [resetVersion, setResetVersion] = useState(0);
 
   const shiftClock = useCallback((days: number) => {
     setNow((current) => {
@@ -45,6 +47,7 @@ export function DemoProvider({ children }: Readonly<{ children: ReactNode }>) {
     setCases(seedCases);
     setPersona("intake_coordinator");
     setNow(FIXED_DEMO_NOW);
+    setResetVersion((version) => version + 1);
   }, []);
 
   const value = useMemo<DemoContextValue>(() => ({
@@ -52,10 +55,11 @@ export function DemoProvider({ children }: Readonly<{ children: ReactNode }>) {
     now,
     persona,
     personaLabel: PERSONAS[persona].label,
+    resetVersion,
     resetDemo,
     setPersona,
     shiftClock,
-  }), [cases, now, persona, resetDemo, shiftClock]);
+  }), [cases, now, persona, resetDemo, resetVersion, shiftClock]);
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
 }

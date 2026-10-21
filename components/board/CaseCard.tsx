@@ -14,12 +14,11 @@ const requestLabels: Record<CaseFile["requestType"], string> = {
 
 function formatDueDate(value: string, now: string) {
   const due = new Date(value);
-  const today = new Date(now);
-  const days = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
-  const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(due);
-  if (days < 0) return `${date} · ${Math.abs(days)}d overdue`;
-  if (days === 0) return `${date} · due today`;
-  return `${date} · ${days}d left`;
+  const remaining = due.getTime() - Date.parse(now);
+  const hours = Math.max(1, Math.ceil(Math.abs(remaining) / 3_600_000));
+  const distance = hours < 24 ? `${hours}h` : `${Math.ceil(hours / 24)}d`;
+  const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(due);
+  return remaining < 0 ? `${date} · ${distance} overdue` : `${date} · ${distance} left`;
 }
 
 export function CaseCard({ caseFile, now }: Readonly<{ caseFile: CaseFile; now: string }>) {
@@ -50,9 +49,9 @@ export function CaseCard({ caseFile, now }: Readonly<{ caseFile: CaseFile; now: 
       </dl>
 
       <footer>
-        <span className={styles.owner} aria-label={`Owner ${caseFile.ownerId ?? "Unassigned"}`}>
+        <span className={styles.owner}>
           <span aria-hidden="true">{caseFile.ownerId ? "DC" : "—"}</span>
-          {caseFile.ownerId ? "Demo coordinator" : "Unassigned"}
+          {caseFile.ownerId === "demo-coordinator" ? "Demo coordinator" : caseFile.ownerId ?? "Unassigned"}
         </span>
         <time dateTime={caseFile.dueAt}>{formatDueDate(caseFile.dueAt, now)}</time>
       </footer>

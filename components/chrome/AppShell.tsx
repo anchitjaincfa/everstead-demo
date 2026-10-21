@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { DemoControls } from "./DemoControls";
 import { SyntheticBanner } from "./SyntheticBanner";
@@ -7,9 +5,9 @@ import styles from "./chrome.module.css";
 
 const navItems = [
   { label: "Case board", href: "#case-board", icon: "board" },
-  { label: "My queue", href: "#case-board", icon: "queue" },
-  { label: "Release desk", href: "#ready-lane", icon: "release" },
-  { label: "Insights", href: "#desk-summary", icon: "insights" },
+  { label: "Desk summary", href: "#desk-summary", icon: "insights" },
+  { label: "Ready queue", href: "#ready-lane", icon: "queue" },
+  { label: "Released", href: "#released-lane", icon: "release" },
 ] as const;
 
 function NavIcon({ name }: Readonly<{ name: (typeof navItems)[number]["icon"] }>) {
@@ -32,10 +30,10 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
         <DemoControls />
       </header>
       <div className={styles.workspace}>
-        <aside className={styles.sidebar} aria-label="Primary navigation">
-          <nav>
+        <aside className={styles.sidebar}>
+          <nav aria-label="Workspace sections">
             {navItems.map((item, index) => (
-              <a className={index === 0 ? styles.activeNav : undefined} href={item.href} key={item.label} aria-current={index === 0 ? "page" : undefined}>
+              <a className={index === 0 ? styles.activeNav : undefined} href={item.href} key={item.label}>
                 <NavIcon name={item.icon} />
                 <span>{item.label}</span>
               </a>

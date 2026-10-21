@@ -37,10 +37,11 @@
 .shell :is(a, button, select, input):focus-visible { outline: 3px solid rgb(197 139 43 / 55%); outline-offset: 2px; }
 
 @media (max-width: 1080px) {
-  .topbar { align-items: flex-start; }
+  .topbar { position: static; align-items: flex-start; }
   .controls { flex-wrap: wrap; justify-content: flex-end; }
   .clock { order: 3; }
   .workspace { grid-template-columns: 72px minmax(0, 1fr); }
+  .sidebar { top: 32px; height: calc(100vh - 32px); }
   .sidebar nav a { justify-content: center; padding: 12px; }
   .sidebar nav a span, .systemBoundary { display: none; }
 }

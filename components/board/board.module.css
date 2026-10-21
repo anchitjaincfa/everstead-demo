@@ -22,7 +22,8 @@
 .clearButton { min-height: 38px; padding: 0 9px; color: var(--clay); background: transparent; border: 0; font-size: 11px; font-weight: 700; cursor: pointer; }
 .resultCount { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
 .board { display: grid; grid-template-columns: repeat(5, minmax(250px, 1fr)); gap: 12px; overflow-x: auto; padding: 2px 2px 16px; scroll-snap-type: x proximity; }
-.lane { min-width: 250px; padding: 12px; background: rgb(255 255 255 / 37%); border: 1px solid var(--line); border-top: 3px solid #9ea9a1; border-radius: 12px; scroll-snap-align: start; }
+.board:focus-visible { outline: 3px solid rgb(197 139 43 / 55%); outline-offset: 3px; }
+.lane { min-width: 250px; padding: 12px; background: rgb(255 255 255 / 37%); border: 1px solid var(--line); border-top: 3px solid #9ea9a1; border-radius: 12px; scroll-margin-top: 130px; scroll-snap-align: start; }
 .lane[id="blocked-lane"] { border-top-color: var(--clay); }
 .lane[id="attention-lane"] { border-top-color: var(--amber); }
 .lane[id="ready-lane"], .lane[id="released-lane"] { border-top-color: var(--evergreen); }
@@ -33,19 +34,19 @@
 .cards { display: grid; align-content: start; gap: 9px; }
 .caseCard { padding: 13px; background: var(--surface); border: 1px solid #dfe2da; border-radius: 9px; box-shadow: 0 4px 13px rgb(32 47 39 / 5%); }
 .cardTopline { display: flex; justify-content: space-between; align-items: center; min-height: 18px; gap: 8px; }
-.reference { color: var(--evergreen); font-size: 9px; font-weight: 800; letter-spacing: .075em; }
-.priority { padding: 3px 6px; color: #87412f; background: #f5e5de; border-radius: 99px; font-size: 8px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.reference { color: var(--evergreen); font-size: 10px; font-weight: 800; letter-spacing: .075em; }
+.priority { padding: 3px 6px; color: #87412f; background: #f5e5de; border-radius: 99px; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .caseCard h3 { margin: 8px 0 4px; font: 500 17px Georgia, serif; }
-.caseDetails { display: flex; gap: 5px; margin: 0; color: var(--muted); font-size: 9px; }
-.progressHeader { display: flex; justify-content: space-between; margin-top: 13px; color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .06em; }
+.caseDetails { display: flex; gap: 5px; margin: 0; color: var(--muted); font-size: 10px; }
+.progressHeader { display: flex; justify-content: space-between; margin-top: 13px; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
 .progressHeader strong { color: var(--ink); }
 .progress { height: 4px; margin-top: 5px; overflow: hidden; background: #e6e8e2; border-radius: 5px; }
 .progress span { display: block; height: 100%; background: var(--evergreen); border-radius: inherit; }
 .reason { display: grid; gap: 8px; margin: 13px 0; padding: 10px; background: #f6f4ed; border-radius: 7px; }
 .reason div { display: grid; grid-template-columns: 65px 1fr; gap: 7px; }
-.reason dt { color: var(--muted); font-size: 8px; font-weight: 750; letter-spacing: .045em; text-transform: uppercase; }
-.reason dd { margin: 0; color: #445149; font-size: 9px; line-height: 1.35; }
-.caseCard footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 8px; }
+.reason dt { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .045em; text-transform: uppercase; }
+.reason dd { margin: 0; color: #445149; font-size: 10px; line-height: 1.4; }
+.caseCard footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; }
 .owner { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .owner > span { display: grid; flex: 0 0 20px; place-items: center; width: 20px; height: 20px; color: #fff; background: #6f8277; border-radius: 50%; font-size: 7px; font-weight: 800; }
 .caseCard time { white-space: nowrap; }

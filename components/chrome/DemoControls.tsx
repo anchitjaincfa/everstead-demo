@@ -21,7 +21,7 @@ export function DemoControls() {
   const { now, persona, resetDemo, setPersona, shiftClock } = useDemo();
 
   return (
-    <div className={styles.controls} aria-label="Demo controls">
+    <div className={styles.controls} role="group" aria-label="Demo controls">
       <label className={styles.personaControl}>
         <span>Viewing as</span>
         <select
