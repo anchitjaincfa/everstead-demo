@@ -8,11 +8,11 @@ Everstead is a Certificate & Clearance Desk: a coordination layer for intake, ev
 - All seed data is fictional and uses synthetic identifiers. It must never be mixed with production data.
 - Domain functions are pure. The caller owns persistence, authentication, authorization, encryption, and transport.
 - User-facing wording describes workflow state. It does not promise legal sufficiency, authenticity, compliance, approval, eligibility, or outcomes.
-- Commands use optimistic concurrency through `expectedVersion`. A rejected command leaves the prior state untouched.
+- Commands carry `caseId`, actor identity, actor persona, and `expectedVersion`. The runtime rejects wrong-case, unauthorized, and stale commands without changing state.
 
 ## Aggregate
 
-`CaseFile` is the aggregate root. It contains subject display metadata, request type, jurisdiction, priority, due date, owner, seven tracks, blockers, an optional release binding, and append-only audit events. Dates are ISO-8601 UTC strings. Records are immutable values; commands return a new aggregate.
+`CaseFile` is the aggregate root. It models the decedent separately from the informant/requester, then records request type, jurisdiction, priority, due date, owner, seven tracks, blockers, append-only release attempts, and append-only audit events. Dates are ISO-8601 strings compared as instants with `Date.parse`; offset-equivalent timestamps are equal. Records are immutable values; commands return a new aggregate.
 
 The seven tracks are ordered and stable:
 
@@ -24,7 +24,7 @@ The seven tracks are ordered and stable:
 6. `clearances`
 7. `release`
 
-Tracks move among `not_started`, `collecting`, `needs_action`, `ready_for_review`, `in_review`, `approved`, and `waived`. `approved` and `waived` satisfy release readiness. A track can return to any earlier state when evidence changes; an issued release is then invalidated if its bound snapshot changed.
+Tracks move among `not_started`, `collecting`, `needs_action`, `ready_for_review`, `in_review`, `approved`, and `waived` through the explicit `TRACK_TRANSITIONS` graph. Review and approval states require at least one evidence reference; waiver requires an explanatory note. `approved` and `waived` satisfy release readiness. An approved track may return to collection or action-needed when source evidence changes.
 
 ## Board precedence
 
@@ -41,9 +41,9 @@ Archived cases do not appear. Within each lane, expedited work sorts first, foll
 
 ## Release binding and invalidation
 
-A release can be bound only when the case is release-ready. Binding records a deterministic fingerprint of release-relevant data: subject, request, jurisdiction, track decisions, evidence identifiers/revisions/sources, and unresolved blocker identifiers/codes. The fingerprint is a change detector, not a cryptographic signature.
+A release can be bound only when the case is release-ready and no bound or issued attempt is active. Binding records a deterministic fingerprint of release-relevant data: decedent, request, jurisdiction, track decisions, evidence identifiers/external references/revisions/sources/epistemic classes, and unresolved blocker identifiers/codes. The fingerprint is a change detector, not a cryptographic signature.
 
-Issuance requires the same current fingerprint and an eligible case. After issuance, any command that changes release-relevant data marks the release `invalidated`, records the timestamp and reason, and appends an explicit audit event. Assignment, binding, issuance, and archival do not invalidate a release. An invalidated release is never silently restored; a release manager must resolve the case, bind a new release, and issue it.
+Issuance requires the same current fingerprint and an eligible case. Any release-relevant change after binding or issuance marks that attempt `invalidated`, records the timestamp and reason, and appends a uniquely identified audit event. Assignment, binding, issuance, and archival do not invalidate a release. Attempts are never overwritten: after invalidation, a release manager binds a new, uniquely identified attempt while history remains available. Binding over a bound or issued attempt is rejected.
 
 ## Personas
 
@@ -56,12 +56,12 @@ Issuance requires the same current fingerprint and an eligible case. After issua
 | Auditor | Read cases, lineage, and audit history |
 | Requester | Read only the request associated with their synthetic external reference |
 
-`personaCan` is a UI/domain affordance, not an authorization boundary. A real service must enforce authorization server-side.
+`COMMAND_CAPABILITIES` maps every command to a required capability, while approval/waiver specifically requires `track:review`. `executeCommand` enforces this model for the demo. A real service must repeat authorization server-side and must not trust client-supplied persona values.
 
 ## Commands and errors
 
-Supported commands are `assign_case`, `set_track_status`, `upsert_evidence`, `add_blocker`, `resolve_blocker`, `bind_release`, `issue_release`, and `archive_case`. Expected failures are values with one of these codes: `VERSION_CONFLICT`, `NOT_FOUND`, `INVALID_TRANSITION`, `NOT_RELEASE_READY`, or `ALREADY_ARCHIVED`.
+Supported commands are `assign_case`, `set_track_status`, `upsert_evidence`, `add_blocker`, `resolve_blocker`, `bind_release`, `issue_release`, and `archive_case`. Expected failures are values with one of these codes: `VERSION_CONFLICT`, `NOT_FOUND`, `FORBIDDEN`, `INVALID_TRANSITION`, `EVIDENCE_REQUIRED`, `NOT_RELEASE_READY`, `RELEASE_ALREADY_ACTIVE`, or `ALREADY_ARCHIVED`.
 
 ## Integration boundary
 
-Evidence references carry a source (`edrs`, `case_system`, `upload`, or `attestation`), stable external identifier, revision, and received time. They intentionally do not store source documents or sensitive personal data. A future adapter should map provider payloads into this narrow shape, preserve provenance, and trigger a new revision when authoritative content changes.
+Evidence references carry a source (`edrs`, `case_system`, `upload`, or `attestation`), stable external reference, strictly increasing revision, received time, and epistemic class (`authoritative_source`, `submitted_copy`, `attestation`, or `derived`). These fields describe provenance, not truth: an `edrs` source label means only that the demo recorded an EDRS reference. Everstead does not independently verify that source. References intentionally omit source documents and sensitive personal data. A future adapter should map provider payloads into this narrow shape, preserve provenance, and trigger a new revision when authoritative content changes.

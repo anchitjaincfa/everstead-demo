@@ -38,7 +38,7 @@ export default function Home() {
                 return (
                   <div className="case-card" key={caseFile.id}>
                     <div className="case-meta"><span>{caseFile.reference}</span><span>{caseFile.priority}</span></div>
-                    <h4>{caseFile.subject.displayName}</h4>
+                    <h4>{caseFile.decedent.displayName}</h4>
                     <p>{caseFile.jurisdiction} · {caseFile.requestType}</p>
                     <div className="progress" aria-label={`${progress.percent}% complete`}>
                       <span style={{ width: `${progress.percent}%` }} />
@@ -53,7 +53,7 @@ export default function Home() {
         ))}
       </section>
 
-      <footer className="disclaimer">Demonstration environment. All names, organizations, identifiers, and case details are fictional. Everstead does not replace EDRS or the system of record.</footer>
+      <footer className="disclaimer">Demonstration environment. All names, identifiers, and case details are fictional. EDRS labels indicate a source reference recorded by the demo, not verification by Everstead. Everstead does not replace EDRS or the case system of record.</footer>
     </main>
   );
 }

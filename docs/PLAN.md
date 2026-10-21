@@ -66,7 +66,7 @@ Features involving live EDRS, case systems, identity, notifications, document st
 - Browser repository (later stage): versioned serialization and migration around domain values.
 - Provider adapters (future): narrow translation boundary; no provider shape leaks into domain types.
 
-State flows in one direction: UI intent → command → pure domain result → browser repository → selectors → UI. Derived board state is never stored. Release readiness and validity have one implementation in the domain package.
+State flows in one direction: UI intent → case-scoped, persona-scoped command → pure domain result → browser repository → selectors → UI. Derived board state is never stored. Release readiness and validity have one implementation in the domain package. Decedent, informant, evidence provenance, and append-only release attempts remain distinct domain concepts.
 
 ## Delivery and review gates
 

@@ -47,9 +47,12 @@ export type Capability =
 export interface EvidenceRef {
   id: string;
   label: string;
+  /** Stable reference in the named source; never interpreted as proof by Everstead. */
+  externalRef: string;
   revision: number;
   receivedAt: string;
   source: "edrs" | "case_system" | "upload" | "attestation";
+  epistemicClass: "authoritative_source" | "submitted_copy" | "attestation" | "derived";
 }
 
 export interface Track {
@@ -93,9 +96,13 @@ export interface CaseFile {
   id: string;
   reference: string;
   version: number;
-  subject: {
+  decedent: {
     displayName: string;
-    kind: "person" | "organization";
+    externalRef: string;
+  };
+  informant: {
+    displayName: string;
+    relationship: string;
     externalRef: string;
   };
   requestType: "certificate" | "clearance" | "certificate_and_clearance";
@@ -106,14 +113,17 @@ export interface CaseFile {
   ownerId?: string;
   tracks: Readonly<Record<TrackId, Track>>;
   blockers: readonly Blocker[];
-  release?: ReleaseBinding;
+  /** Append-only release attempts. The final entry is the current attempt. */
+  releases: readonly ReleaseBinding[];
   audit: readonly AuditEvent[];
   archivedAt?: string;
 }
 
 interface CommandMeta {
+  caseId: string;
   at: string;
   actorId: string;
+  actorPersona: PersonaId;
   expectedVersion: number;
 }
 
@@ -136,4 +146,4 @@ export interface BoardModel extends Record<BoardLane, readonly CaseFile[]> {
 
 export type CommandResult =
   | { ok: true; caseFile: CaseFile }
-  | { ok: false; code: "VERSION_CONFLICT" | "NOT_FOUND" | "INVALID_TRANSITION" | "NOT_RELEASE_READY" | "ALREADY_ARCHIVED"; message: string };
+  | { ok: false; code: "VERSION_CONFLICT" | "NOT_FOUND" | "FORBIDDEN" | "INVALID_TRANSITION" | "EVIDENCE_REQUIRED" | "NOT_RELEASE_READY" | "RELEASE_ALREADY_ACTIVE" | "ALREADY_ARCHIVED"; message: string };

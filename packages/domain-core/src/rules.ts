@@ -10,10 +10,21 @@ export function isReleaseReady(caseFile: CaseFile): boolean {
   return !caseFile.archivedAt && !hasOpenBlockers(caseFile) && TRACK_IDS.every((id) => APPROVED_TRACK_STATUSES.includes(caseFile.tracks[id].status));
 }
 
+export function currentRelease(caseFile: CaseFile): ReleaseBinding | undefined {
+  return caseFile.releases.at(-1);
+}
+
+export function compareTimestamps(left: string, right: string): number {
+  const leftTime = Date.parse(left);
+  const rightTime = Date.parse(right);
+  if (!Number.isFinite(leftTime) || !Number.isFinite(rightTime)) throw new Error("Timestamps must be valid ISO-8601 values.");
+  return leftTime - rightTime;
+}
+
 function canonicalSnapshot(caseFile: CaseFile): string {
   return JSON.stringify({
     caseId: caseFile.id,
-    subject: caseFile.subject,
+    decedent: caseFile.decedent,
     requestType: caseFile.requestType,
     jurisdiction: caseFile.jurisdiction,
     tracks: TRACK_IDS.map((id) => ({
@@ -21,7 +32,7 @@ function canonicalSnapshot(caseFile: CaseFile): string {
       status: caseFile.tracks[id].status,
       evidence: [...caseFile.tracks[id].evidence]
         .sort((a, b) => a.id.localeCompare(b.id))
-        .map(({ id: evidenceId, revision, source }) => ({ id: evidenceId, revision, source })),
+        .map(({ id: evidenceId, externalRef, revision, source, epistemicClass }) => ({ id: evidenceId, externalRef, revision, source, epistemicClass })),
     })),
     openBlockers: caseFile.blockers.filter((item) => !item.resolvedAt).map(({ id, code }) => ({ id, code })).sort((a, b) => a.id.localeCompare(b.id)),
   });
@@ -37,6 +48,6 @@ export function releaseFingerprint(caseFile: CaseFile): string {
   return `evr-${(hash >>> 0).toString(16).padStart(8, "0")}`;
 }
 
-export function releaseIsCurrent(caseFile: CaseFile, release: ReleaseBinding | undefined = caseFile.release): boolean {
+export function releaseIsCurrent(caseFile: CaseFile, release: ReleaseBinding | undefined = currentRelease(caseFile)): boolean {
   return Boolean(release && release.status !== "invalidated" && release.fingerprint === releaseFingerprint(caseFile));
 }

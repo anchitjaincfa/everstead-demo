@@ -1,4 +1,4 @@
-import type { Persona, PersonaId } from "./types";
+import type { Capability, Command, Persona, PersonaId } from "./types";
 
 export const PERSONAS: Readonly<Record<PersonaId, Persona>> = {
   intake_coordinator: {
@@ -42,3 +42,14 @@ export const PERSONAS: Readonly<Record<PersonaId, Persona>> = {
 export function personaCan(personaId: PersonaId, capability: Persona["capabilities"][number]): boolean {
   return PERSONAS[personaId].capabilities.includes(capability);
 }
+
+export const COMMAND_CAPABILITIES: Readonly<Record<Command["type"], Capability>> = {
+  assign_case: "case:assign",
+  set_track_status: "track:edit",
+  upsert_evidence: "track:edit",
+  add_blocker: "blocker:manage",
+  resolve_blocker: "blocker:manage",
+  bind_release: "release:bind",
+  issue_release: "release:issue",
+  archive_case: "case:archive",
+};
