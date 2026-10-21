@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { DemoControls } from "./DemoControls";
 import { SyntheticBanner } from "./SyntheticBanner";
@@ -23,20 +24,20 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
       <a className={styles.skipLink} href="#main-content">Skip to main content</a>
       <div className={styles.bannerWrapper} data-demo-chrome><SyntheticBanner /></div>
       <header className={styles.topbar} data-demo-chrome>
-        <a className={styles.brand} href="/demo/" aria-label="Everstead demo home">
+        <Link className={styles.brand} href="/demo/" aria-label="Everstead demo home">
           <span className={styles.brandMark} aria-hidden="true">E</span>
           <span><strong>Everstead</strong><small>Certificate &amp; Clearance Desk</small></span>
-        </a>
+        </Link>
         <DemoControls />
       </header>
       <div className={styles.workspace}>
         <aside className={styles.sidebar} data-demo-chrome>
           <nav aria-label="Workspace sections">
             {navItems.map((item) => (
-              <a href={item.href} key={item.label}>
+              <Link href={item.href} key={item.label}>
                 <NavIcon name={item.icon} />
                 <span>{item.label}</span>
-              </a>
+              </Link>
             ))}
           </nav>
           <div className={styles.systemBoundary}>

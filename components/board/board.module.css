@@ -7,6 +7,7 @@
 .newCase { min-height: 40px; padding: 0 16px; color: #fff; background: var(--evergreen); border: 0; border-radius: 9px; font-size: 12px; font-weight: 700; opacity: .48; }
 .newCase span { margin-right: 5px; font-size: 18px; vertical-align: -1px; }
 .summary { display: grid; grid-template-columns: repeat(4, 1fr); margin: 25px 0 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow); scroll-margin-top: 130px; }
+.summary:focus-visible, .lane:focus-visible { outline: 3px solid rgb(197 139 43 / 55%); outline-offset: 3px; }
 .summary > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 16px 18px; border-left: 1px solid var(--line); }
 .summary > div:first-child { border-left: 0; }
 .summary span { align-self: end; color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
