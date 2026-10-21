@@ -17,7 +17,7 @@ export function requiredCapability(command: Command): Capability {
   return COMMAND_CAPABILITIES[command.type];
 }
 
-function eventId(caseFile: CaseFile, command: Command, suffix = command.type): string {
+function eventId(caseFile: CaseFile, command: Command, suffix: string = command.type): string {
   return `evt-${caseFile.id}-v${caseFile.version + 1}-${suffix}`;
 }
 
