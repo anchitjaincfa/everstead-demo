@@ -4,6 +4,7 @@ import {
   selectLaneReason,
   type CaseFile,
 } from "@everstead/domain-core";
+import Link from "next/link";
 import styles from "./board.module.css";
 
 const requestLabels: Record<CaseFile["requestType"], string> = {
@@ -36,7 +37,7 @@ export function CaseCard({ caseFile, now }: Readonly<{ caseFile: CaseFile; now: 
         <span className={styles.reference}>{caseFile.reference}</span>
         {caseFile.priority === "expedited" && <span className={styles.priority}>Expedited</span>}
       </div>
-      <h3 id={`case-${caseFile.id}`}>{caseFile.decedent.displayName}</h3>
+      <h3 id={`case-${caseFile.id}`}><Link href={`/demo/case/${caseFile.id}`}>{caseFile.decedent.displayName}</Link></h3>
       <p className={styles.caseDetails}>{caseFile.jurisdiction}<span aria-hidden="true">·</span>{requestLabels[caseFile.requestType]}</p>
 
       <div className={styles.progressHeader}>

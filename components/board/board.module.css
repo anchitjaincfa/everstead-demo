@@ -37,6 +37,8 @@
 .reference { color: var(--evergreen); font-size: 12px; font-weight: 800; letter-spacing: .065em; }
 .priority { padding: 3px 6px; color: #87412f; background: #f5e5de; border-radius: 99px; font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
 .caseCard h3 { margin: 8px 0 4px; font: 500 17px Georgia, serif; }
+.caseCard h3 a { color: inherit; text-decoration: none; }
+.caseCard h3 a:hover { color: var(--evergreen); text-decoration: underline; text-underline-offset: 3px; }
 .caseDetails { display: flex; gap: 5px; margin: 0; color: var(--muted); font-size: 12px; }
 .progressHeader { display: flex; justify-content: space-between; margin-top: 13px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
 .progressHeader strong { color: var(--ink); }

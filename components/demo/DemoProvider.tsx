@@ -1,8 +1,11 @@
 "use client";
 
 import {
+  executeCommand,
   FIXED_DEMO_NOW,
   PERSONAS,
+  type Command,
+  type CommandResult,
   type CaseFile,
   type PersonaId,
 } from "@everstead/domain-core";
@@ -25,6 +28,7 @@ interface DemoContextValue {
   resetDemo: () => void;
   setPersona: (persona: PersonaId) => void;
   shiftClock: (days: number) => void;
+  runCommand: (command: Command) => CommandResult;
 }
 
 const DemoContext = createContext<DemoContextValue | null>(null);
@@ -50,6 +54,17 @@ export function DemoProvider({ children }: Readonly<{ children: ReactNode }>) {
     setResetVersion((version) => version + 1);
   }, []);
 
+  const runCommand = useCallback((command: Command): CommandResult => {
+    const currentCase = cases.find((item) => item.id === command.caseId);
+    if (!currentCase) return { ok: false, code: "NOT_FOUND", message: `Case ${command.caseId} was not found.` };
+    const result = executeCommand(currentCase, command);
+    if (result.ok) {
+      const nextCase = result.caseFile;
+      setCases((current) => current.map((item) => item.id === command.caseId ? nextCase : item));
+    }
+    return result;
+  }, [cases]);
+
   const value = useMemo<DemoContextValue>(() => ({
     cases,
     now,
@@ -57,9 +72,10 @@ export function DemoProvider({ children }: Readonly<{ children: ReactNode }>) {
     personaLabel: PERSONAS[persona].label,
     resetVersion,
     resetDemo,
+    runCommand,
     setPersona,
     shiftClock,
-  }), [cases, now, persona, resetDemo, resetVersion, shiftClock]);
+  }), [cases, now, persona, resetDemo, resetVersion, runCommand, shiftClock]);
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
 }
