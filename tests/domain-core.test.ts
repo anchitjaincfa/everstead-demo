@@ -61,6 +61,8 @@ describe("release lineage", () => {
       actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: original.version,
     }));
     expect(currentRelease(changed)?.status).toBe("invalidated");
+    expect(changed.tracks.record.status).toBe("collecting");
+    expect(isReleaseReady(changed)).toBe(false);
     expect(changed.releases).toHaveLength(1);
     expect(new Set(changed.audit.map((item) => item.id)).size).toBe(changed.audit.length);
     expect(changed.audit.some((item) => item.type === "release_invalidated")).toBe(true);
@@ -96,9 +98,21 @@ describe("release lineage", () => {
     })).toMatchObject({ ok: false, code: "RELEASE_ALREADY_ACTIVE" });
 
     const invalidated = get("case-006");
-    const rebound = requireCommand(executeCommand(invalidated, {
-      type: "bind_release", caseId: invalidated.id, releaseId: "REL-260106-R2", actorId: "release-1",
-      actorPersona: "release_manager", at: FIXED_DEMO_NOW, expectedVersion: invalidated.version,
+    const reviewReady = requireCommand(executeCommand(invalidated, {
+      type: "set_track_status", caseId: invalidated.id, trackId: "identity", status: "ready_for_review",
+      actorId: "coordinator-1", actorPersona: "intake_coordinator", at: FIXED_DEMO_NOW, expectedVersion: invalidated.version,
+    }));
+    const inReview = requireCommand(executeCommand(reviewReady, {
+      type: "set_track_status", caseId: reviewReady.id, trackId: "identity", status: "in_review",
+      actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: reviewReady.version,
+    }));
+    const approved = requireCommand(executeCommand(inReview, {
+      type: "set_track_status", caseId: inReview.id, trackId: "identity", status: "approved",
+      actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: inReview.version,
+    }));
+    const rebound = requireCommand(executeCommand(approved, {
+      type: "bind_release", caseId: approved.id, releaseId: "REL-260106-R2", actorId: "release-1",
+      actorPersona: "release_manager", at: FIXED_DEMO_NOW, expectedVersion: approved.version,
     }));
     expect(rebound.releases.map((item) => item.id)).toEqual(["REL-260106", "REL-260106-R2"]);
   });

@@ -24,7 +24,7 @@ The seven tracks are ordered and stable:
 6. `clearances`
 7. `release`
 
-Tracks move among `not_started`, `collecting`, `needs_action`, `ready_for_review`, `in_review`, `approved`, and `waived` through the explicit `TRACK_TRANSITIONS` graph. Review and approval states require at least one evidence reference; waiver requires an explanatory note. `approved` and `waived` satisfy release readiness. An approved track may return to collection or action-needed when source evidence changes.
+Tracks move among `not_started`, `collecting`, `needs_action`, `ready_for_review`, `in_review`, `approved`, and `waived` through the explicit `TRACK_TRANSITIONS` graph. Review and approval states require at least one evidence reference; waiver requires an explanatory note. `approved` and `waived` satisfy release readiness. Adding or revising evidence automatically returns a reviewed or approved track to `collecting`, clears its review timestamp, and requires renewed review.
 
 ## Board precedence
 

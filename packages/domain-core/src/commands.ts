@@ -99,7 +99,15 @@ export function executeCommand(caseFile: CaseFile, command: Command): CommandRes
         return { ok: false, code: "INVALID_TRANSITION", message: "Evidence needs an external reference and a strictly increasing positive revision." };
       }
       const evidence = [...current.evidence.filter((item) => item.id !== command.evidence.id), command.evidence];
-      return succeed(caseFile, { ...caseFile, tracks: { ...caseFile.tracks, [command.trackId]: { ...current, evidence } } }, command, `Recorded evidence ${command.evidence.id} revision ${command.evidence.revision}.`);
+      const needsRenewedReview = ["ready_for_review", "in_review", "approved"].includes(current.status);
+      const track: Track = {
+        ...current,
+        evidence,
+        status: needsRenewedReview ? "collecting" : current.status,
+        reviewedAt: needsRenewedReview ? undefined : current.reviewedAt,
+        note: needsRenewedReview ? `Evidence revision ${command.evidence.revision} requires renewed review.` : current.note,
+      };
+      return succeed(caseFile, { ...caseFile, tracks: { ...caseFile.tracks, [command.trackId]: track } }, command, `Recorded evidence ${command.evidence.id} revision ${command.evidence.revision}.`);
     }
     case "add_blocker":
       if (caseFile.blockers.some((item) => item.id === command.blocker.id)) {
