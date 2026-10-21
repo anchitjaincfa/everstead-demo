@@ -17,7 +17,7 @@ const demoLinks = [
 
 export function DemoSubnav() {
   const pathname = usePathname().replace(/\/$/, "") || "/";
-  return <nav className={styles.subnav} aria-label="Demo sections">{demoLinks.map(([label, href]) => {
+  return <nav className={styles.subnav} data-demo-chrome aria-label="Demo sections">{demoLinks.map(([label, href]) => {
     const normalizedHref = href.replace(/\/$/, "") || "/";
     return <Link aria-current={pathname === normalizedHref ? "page" : undefined} href={href} key={href}>{label}</Link>;
   })}</nav>;

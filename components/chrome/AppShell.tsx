@@ -21,8 +21,8 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#main-content">Skip to main content</a>
-      <SyntheticBanner />
-      <header className={styles.topbar}>
+      <div className={styles.bannerWrapper} data-demo-chrome><SyntheticBanner /></div>
+      <header className={styles.topbar} data-demo-chrome>
         <a className={styles.brand} href="/demo/" aria-label="Everstead demo home">
           <span className={styles.brandMark} aria-hidden="true">E</span>
           <span><strong>Everstead</strong><small>Certificate &amp; Clearance Desk</small></span>
@@ -30,7 +30,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
         <DemoControls />
       </header>
       <div className={styles.workspace}>
-        <aside className={styles.sidebar}>
+        <aside className={styles.sidebar} data-demo-chrome>
           <nav aria-label="Workspace sections">
             {navItems.map((item) => (
               <a href={item.href} key={item.label}>
@@ -44,7 +44,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             <p>Source records remain in EDRS and the case system.</p>
           </div>
         </aside>
-        <main className={styles.main} id="main-content">{children}</main>
+        <main className={styles.main} data-demo-main id="main-content">{children}</main>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 .shell { min-height: 100vh; background: var(--paper); }
+.bannerWrapper { display: contents; }
 .skipLink { position: fixed; z-index: 100; top: 8px; left: 8px; padding: 10px 14px; color: #fff; background: var(--evergreen); border-radius: var(--radius-sm); transform: translateY(-160%); }
 .skipLink:focus { transform: translateY(0); }
 .syntheticBanner { position: sticky; z-index: 20; top: 0; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 32px; padding: 6px 18px; color: #fff8e9; background: #6f3d2d; font-size: 12px; text-align: center; }

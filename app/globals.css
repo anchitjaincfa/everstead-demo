@@ -58,3 +58,4 @@ button, input, select, textarea { font: inherit; }
 @media (max-width: 900px) { .hero { flex-direction: column; } .summary { align-self: stretch; } }
 @media (max-width: 560px) { .shell { padding: 18px 12px 30px; } .demo-chip { display: none; } .summary { grid-template-columns: 1fr; } .summary div, .summary div:first-child { border: 0; border-top: 1px solid rgb(255 255 255 / 16%); } .summary div:first-child { border-top: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+@media print { [data-demo-chrome] { display: none !important; } [data-demo-main] { grid-column: 1 / -1 !important; padding: 0 !important; } }
