@@ -1,4 +1,4 @@
-import { TRACK_IDS, type CaseFile, type ReleaseBinding, type TrackStatus } from "./types";
+import { TRACK_IDS, type CaseFile, type ReleaseBinding, type ReleaseSnapshot, type TrackStatus } from "./types";
 
 export const APPROVED_TRACK_STATUSES: readonly TrackStatus[] = ["approved", "waived"];
 
@@ -21,10 +21,14 @@ export function compareTimestamps(left: string, right: string): number {
   return leftTime - rightTime;
 }
 
-function canonicalSnapshot(caseFile: CaseFile): string {
-  return JSON.stringify({
+export function isValidTimestamp(value: string): boolean {
+  return Number.isFinite(Date.parse(value));
+}
+
+export function releaseSnapshot(caseFile: CaseFile): ReleaseSnapshot {
+  return {
     caseId: caseFile.id,
-    decedent: caseFile.decedent,
+    decedent: { ...caseFile.decedent },
     requestType: caseFile.requestType,
     jurisdiction: caseFile.jurisdiction,
     tracks: TRACK_IDS.map((id) => ({
@@ -35,13 +39,13 @@ function canonicalSnapshot(caseFile: CaseFile): string {
         .map(({ id: evidenceId, externalRef, revision, source, epistemicClass }) => ({ id: evidenceId, externalRef, revision, source, epistemicClass })),
     })),
     openBlockers: caseFile.blockers.filter((item) => !item.resolvedAt).map(({ id, code }) => ({ id, code })).sort((a, b) => a.id.localeCompare(b.id)),
-  });
+  };
 }
 
 /** Stable FNV-1a identifier for change detection; it is not a security primitive. */
 export function releaseFingerprint(caseFile: CaseFile): string {
   let hash = 0x811c9dc5;
-  for (const character of canonicalSnapshot(caseFile)) {
+  for (const character of JSON.stringify(releaseSnapshot(caseFile))) {
     hash ^= character.charCodeAt(0);
     hash = Math.imul(hash, 0x01000193);
   }

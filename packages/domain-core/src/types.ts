@@ -9,6 +9,7 @@ export const TRACK_IDS = [
 ] as const;
 
 export type TrackId = (typeof TRACK_IDS)[number];
+export type RequestType = "certificate" | "clearance" | "certificate_and_clearance";
 export type TrackStatus =
   | "not_started"
   | "collecting"
@@ -72,10 +73,24 @@ export interface Blocker {
   resolvedAt?: string;
 }
 
+export interface ReleaseSnapshot {
+  caseId: string;
+  decedent: { displayName: string; externalRef: string };
+  requestType: RequestType;
+  jurisdiction: string;
+  tracks: readonly {
+    id: TrackId;
+    status: TrackStatus;
+    evidence: readonly Pick<EvidenceRef, "id" | "externalRef" | "revision" | "source" | "epistemicClass">[];
+  }[];
+  openBlockers: readonly Pick<Blocker, "id" | "code">[];
+}
+
 export interface ReleaseBinding {
   id: string;
   status: "bound" | "issued" | "invalidated";
   fingerprint: string;
+  snapshot: ReleaseSnapshot;
   boundAt: string;
   boundBy: string;
   issuedAt?: string;
@@ -105,7 +120,7 @@ export interface CaseFile {
     relationship: string;
     externalRef: string;
   };
-  requestType: "certificate" | "clearance" | "certificate_and_clearance";
+  requestType: RequestType;
   jurisdiction: string;
   priority: "standard" | "expedited";
   receivedAt: string;
@@ -146,4 +161,4 @@ export interface BoardModel extends Record<BoardLane, readonly CaseFile[]> {
 
 export type CommandResult =
   | { ok: true; caseFile: CaseFile }
-  | { ok: false; code: "VERSION_CONFLICT" | "NOT_FOUND" | "FORBIDDEN" | "INVALID_TRANSITION" | "EVIDENCE_REQUIRED" | "NOT_RELEASE_READY" | "RELEASE_ALREADY_ACTIVE" | "ALREADY_ARCHIVED"; message: string };
+  | { ok: false; code: "VERSION_CONFLICT" | "NOT_FOUND" | "FORBIDDEN" | "INVALID_TIMESTAMP" | "INVALID_TRANSITION" | "EVIDENCE_REQUIRED" | "EVIDENCE_REVISION_CONFLICT" | "DUPLICATE_BLOCKER" | "NOT_RELEASE_READY" | "RELEASE_ALREADY_ACTIVE" | "RELEASE_ID_REUSED" | "ALREADY_ARCHIVED"; message: string };

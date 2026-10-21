@@ -10,15 +10,47 @@ export const BOARD_LABELS: Readonly<Record<BoardLane, string>> = {
   released: "Released",
 };
 
-/** Highest matching rule wins. Keep this precedence stable for predictable operations. */
-export function selectBoardLane(caseFile: CaseFile, now: string): BoardLane {
+export type LaneReasonCode =
+  | "OPEN_BLOCKER"
+  | "RELEASE_INPUTS_CHANGED"
+  | "RELEASE_REBIND_REQUIRED"
+  | "RELEASE_CURRENT"
+  | "RELEASE_BOUND_AWAITING_ISSUE"
+  | "RELEASE_READY"
+  | "OVERDUE"
+  | "REQUESTER_ACTION"
+  | "REVIEW_QUEUE"
+  | "INCOMPLETE";
+
+export interface LaneReason {
+  lane: BoardLane;
+  code: LaneReasonCode;
+  summary: string;
+  nextAction: string;
+}
+
+/** Highest matching rule wins. The reason is safe to render directly in the operations UI. */
+export function selectLaneReason(caseFile: CaseFile, now: string): LaneReason {
   const release = currentRelease(caseFile);
-  if (release?.status === "invalidated" || (release && !releaseIsCurrent(caseFile)) || hasOpenBlockers(caseFile)) return "blocked";
-  if (release?.status === "issued" && releaseIsCurrent(caseFile)) return "released";
-  if (isReleaseReady(caseFile)) return "ready";
-  if (compareTimestamps(caseFile.dueAt, now) < 0 || TRACK_IDS.some((id) => caseFile.tracks[id].status === "needs_action")) return "attention";
-  if (TRACK_IDS.some((id) => ["ready_for_review", "in_review"].includes(caseFile.tracks[id].status))) return "review";
-  return "attention";
+  const ready = isReleaseReady(caseFile);
+  if (hasOpenBlockers(caseFile)) return { lane: "blocked", code: "OPEN_BLOCKER", summary: "An unresolved blocker prevents release.", nextAction: "Resolve the open blocker." };
+  if (release?.status === "issued" && releaseIsCurrent(caseFile)) return { lane: "released", code: "RELEASE_CURRENT", summary: "The issued release matches current inputs.", nextAction: "No release action is required." };
+  if (ready && release?.status === "invalidated") return { lane: "ready", code: "RELEASE_REBIND_REQUIRED", summary: "Renewed review is complete; the invalidated attempt remains in history.", nextAction: "Bind a new release attempt." };
+  if (ready && release?.status === "bound" && releaseIsCurrent(caseFile)) return { lane: "ready", code: "RELEASE_BOUND_AWAITING_ISSUE", summary: "The current release snapshot is bound.", nextAction: "Review the bound snapshot and issue the release." };
+  if (ready) return { lane: "ready", code: "RELEASE_READY", summary: "All tracks are approved or waived and no blockers are open.", nextAction: "Bind a release snapshot." };
+  if (release?.status === "invalidated" || (release && !releaseIsCurrent(caseFile))) return { lane: "blocked", code: "RELEASE_INPUTS_CHANGED", summary: "Release inputs changed after binding.", nextAction: "Complete renewed review for the changed track." };
+  if (compareTimestamps(caseFile.dueAt, now) < 0) return { lane: "attention", code: "OVERDUE", summary: "The case is past its due time.", nextAction: "Review the case and update the next responsible step." };
+  if (TRACK_IDS.some((id) => caseFile.tracks[id].status === "needs_action")) return { lane: "attention", code: "REQUESTER_ACTION", summary: "A track records an outstanding action.", nextAction: "Resolve or route the recorded action." };
+  if (TRACK_IDS.some((id) => ["ready_for_review", "in_review"].includes(caseFile.tracks[id].status))) return { lane: "review", code: "REVIEW_QUEUE", summary: "At least one track is ready for or undergoing review.", nextAction: "Complete the pending track review." };
+  return { lane: "attention", code: "INCOMPLETE", summary: "The case has incomplete tracks.", nextAction: "Continue collecting the next required evidence." };
+}
+
+export function selectBoardLane(caseFile: CaseFile, now: string): BoardLane {
+  return selectLaneReason(caseFile, now).lane;
+}
+
+export function selectCaseNextAction(caseFile: CaseFile, now: string): string {
+  return selectLaneReason(caseFile, now).nextAction;
 }
 
 export function selectBoard(caseFiles: readonly CaseFile[], now: string): BoardModel {

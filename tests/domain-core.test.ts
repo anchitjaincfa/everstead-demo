@@ -10,6 +10,7 @@ import {
   selectBoard,
   selectBoardLane,
   selectCaseProgress,
+  selectLaneReason,
   type Command,
 } from "@everstead/domain-core";
 import { seedCaseById, seedCases } from "@everstead/seed";
@@ -50,6 +51,8 @@ describe("release lineage", () => {
   it("invalidates an issued release and preserves its history when evidence changes", () => {
     const original = get("case-005");
     expect(releaseIsCurrent(original)).toBe(true);
+    expect(currentRelease(original)?.snapshot.decedent).toEqual(original.decedent);
+    expect(currentRelease(original)?.snapshot.tracks.find((track) => track.id === "record")?.evidence[0].revision).toBe(1);
     const changed = requireCommand(executeCommand(original, {
       type: "upsert_evidence",
       caseId: original.id,
@@ -110,11 +113,18 @@ describe("release lineage", () => {
       type: "set_track_status", caseId: inReview.id, trackId: "identity", status: "approved",
       actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: inReview.version,
     }));
+    expect(selectBoardLane(approved, FIXED_DEMO_NOW)).toBe("ready");
+    expect(selectLaneReason(approved, FIXED_DEMO_NOW)).toMatchObject({ code: "RELEASE_REBIND_REQUIRED", nextAction: "Bind a new release attempt." });
+    expect(executeCommand(approved, {
+      type: "bind_release", caseId: approved.id, releaseId: "REL-260106", actorId: "release-1",
+      actorPersona: "release_manager", at: FIXED_DEMO_NOW, expectedVersion: approved.version,
+    })).toMatchObject({ ok: false, code: "RELEASE_ID_REUSED" });
     const rebound = requireCommand(executeCommand(approved, {
       type: "bind_release", caseId: approved.id, releaseId: "REL-260106-R2", actorId: "release-1",
       actorPersona: "release_manager", at: FIXED_DEMO_NOW, expectedVersion: approved.version,
     }));
     expect(rebound.releases.map((item) => item.id)).toEqual(["REL-260106", "REL-260106-R2"]);
+    expect(selectLaneReason(rebound, FIXED_DEMO_NOW)).toMatchObject({ lane: "ready", code: "RELEASE_BOUND_AWAITING_ISSUE" });
   });
 });
 
@@ -144,7 +154,7 @@ describe("command rejection paths", () => {
     expect(executeCommand(caseFile, {
       type: "set_track_status", caseId: caseFile.id, trackId: "authority", status: "approved",
       actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: caseFile.version,
-    })).toMatchObject({ ok: false, code: "INVALID_TRANSITION" });
+    })).toMatchObject({ ok: false, code: "DUPLICATE_BLOCKER" });
     expect(executeCommand(caseFile, {
       type: "set_track_status", caseId: caseFile.id, trackId: "authority", status: "ready_for_review",
       actorId: "coordinator-1", actorPersona: "intake_coordinator", at: FIXED_DEMO_NOW, expectedVersion: caseFile.version,
@@ -168,7 +178,20 @@ describe("command rejection paths", () => {
     expect(executeCommand(ready, {
       type: "upsert_evidence", caseId: ready.id, trackId: "identity", evidence: { ...existing },
       actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: ready.version,
-    })).toMatchObject({ ok: false, code: "INVALID_TRANSITION" });
+    })).toMatchObject({ ok: false, code: "EVIDENCE_REVISION_CONFLICT" });
+  });
+
+  it("rejects invalid command and evidence timestamps", () => {
+    const caseFile = get("case-004");
+    expect(executeCommand(caseFile, {
+      type: "assign_case", caseId: caseFile.id, ownerId: "coordinator-2", actorId: "supervisor-1",
+      actorPersona: "supervisor", at: "not-a-time", expectedVersion: caseFile.version,
+    })).toMatchObject({ ok: false, code: "INVALID_TIMESTAMP" });
+    expect(executeCommand(caseFile, {
+      type: "upsert_evidence", caseId: caseFile.id, trackId: "identity",
+      evidence: { ...caseFile.tracks.identity.evidence[0], revision: 2, receivedAt: "invalid" },
+      actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: caseFile.version,
+    })).toMatchObject({ ok: false, code: "INVALID_TIMESTAMP" });
   });
 
   it("returns NOT_FOUND for a runtime-invalid track", () => {

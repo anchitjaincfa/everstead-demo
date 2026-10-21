@@ -1,5 +1,5 @@
 import { COMMAND_CAPABILITIES, personaCan } from "./personas";
-import { currentRelease, isReleaseReady, releaseFingerprint } from "./rules";
+import { currentRelease, isReleaseReady, isValidTimestamp, releaseFingerprint, releaseSnapshot } from "./rules";
 import type { AuditEvent, Capability, CaseFile, Command, CommandResult, Track, TrackStatus } from "./types";
 
 export const TRACK_TRANSITIONS: Readonly<Record<TrackStatus, readonly TrackStatus[]>> = {
@@ -61,6 +61,9 @@ export function executeCommand(caseFile: CaseFile, command: Command): CommandRes
   if (!personaCan(command.actorPersona, requiredCapability(command))) {
     return { ok: false, code: "FORBIDDEN", message: `${command.actorPersona} cannot execute ${command.type}.` };
   }
+  if (!isValidTimestamp(command.at)) {
+    return { ok: false, code: "INVALID_TIMESTAMP", message: `Command timestamp ${command.at} is invalid.` };
+  }
   if (caseFile.version !== command.expectedVersion) {
     return { ok: false, code: "VERSION_CONFLICT", message: `Expected version ${command.expectedVersion}; received ${caseFile.version}.` };
   }
@@ -95,8 +98,11 @@ export function executeCommand(caseFile: CaseFile, command: Command): CommandRes
       const current = caseFile.tracks[command.trackId];
       if (!current) return { ok: false, code: "NOT_FOUND", message: `Track ${command.trackId} was not found.` };
       const previous = current.evidence.find((item) => item.id === command.evidence.id);
+      if (!isValidTimestamp(command.evidence.receivedAt)) {
+        return { ok: false, code: "INVALID_TIMESTAMP", message: `Evidence timestamp ${command.evidence.receivedAt} is invalid.` };
+      }
       if (!command.evidence.externalRef.trim() || command.evidence.revision < 1 || (previous && command.evidence.revision <= previous.revision)) {
-        return { ok: false, code: "INVALID_TRANSITION", message: "Evidence needs an external reference and a strictly increasing positive revision." };
+        return { ok: false, code: "EVIDENCE_REVISION_CONFLICT", message: "Evidence needs an external reference and a strictly increasing positive revision." };
       }
       const evidence = [...current.evidence.filter((item) => item.id !== command.evidence.id), command.evidence];
       const needsRenewedReview = ["ready_for_review", "in_review", "approved"].includes(current.status);
@@ -110,8 +116,11 @@ export function executeCommand(caseFile: CaseFile, command: Command): CommandRes
       return succeed(caseFile, { ...caseFile, tracks: { ...caseFile.tracks, [command.trackId]: track } }, command, `Recorded evidence ${command.evidence.id} revision ${command.evidence.revision}.`);
     }
     case "add_blocker":
+      if (!isValidTimestamp(command.blocker.createdAt)) {
+        return { ok: false, code: "INVALID_TIMESTAMP", message: `Blocker timestamp ${command.blocker.createdAt} is invalid.` };
+      }
       if (caseFile.blockers.some((item) => item.id === command.blocker.id)) {
-        return { ok: false, code: "INVALID_TRANSITION", message: `Blocker ${command.blocker.id} already exists.` };
+        return { ok: false, code: "DUPLICATE_BLOCKER", message: `Blocker ${command.blocker.id} already exists.` };
       }
       return succeed(caseFile, { ...caseFile, blockers: [...caseFile.blockers, command.blocker] }, command, `Added blocker ${command.blocker.code}.`);
     case "resolve_blocker": {
@@ -126,14 +135,21 @@ export function executeCommand(caseFile: CaseFile, command: Command): CommandRes
         return { ok: false, code: "RELEASE_ALREADY_ACTIVE", message: `Release ${active.id} is already ${active.status}.` };
       }
       if (caseFile.releases.some((item) => item.id === command.releaseId)) {
-        return { ok: false, code: "INVALID_TRANSITION", message: `Release id ${command.releaseId} has already been used.` };
+        return { ok: false, code: "RELEASE_ID_REUSED", message: `Release id ${command.releaseId} has already been used.` };
       }
       if (!isReleaseReady(caseFile)) {
         return { ok: false, code: "NOT_RELEASE_READY", message: "Every track must be approved or waived and all blockers resolved." };
       }
       return succeed(caseFile, {
         ...caseFile,
-        releases: [...caseFile.releases, { id: command.releaseId, status: "bound", fingerprint: releaseFingerprint(caseFile), boundAt: command.at, boundBy: command.actorId }],
+        releases: [...caseFile.releases, {
+          id: command.releaseId,
+          status: "bound",
+          fingerprint: releaseFingerprint(caseFile),
+          snapshot: releaseSnapshot(caseFile),
+          boundAt: command.at,
+          boundBy: command.actorId,
+        }],
       }, command, `Bound release ${command.releaseId} to the approved snapshot.`, false);
     }
     case "issue_release": {

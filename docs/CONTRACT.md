@@ -30,18 +30,19 @@ Tracks move among `not_started`, `collecting`, `needs_action`, `ready_for_review
 
 Each active case appears in exactly one lane. The first matching rule wins:
 
-1. **Blocked** — an open blocker exists or a release has been invalidated.
+1. **Blocked** — an open blocker exists.
 2. **Released** — an issued release exists and its fingerprint still matches the current case.
-3. **Ready to release** — all seven tracks are approved or waived and there are no open blockers.
-4. **Needs attention** — the due date is before the supplied clock or a track has `needs_action`.
-5. **In review** — a track is `ready_for_review` or `in_review`.
-6. **Needs attention** — safe fallback for incomplete work.
+3. **Ready to release** — all seven tracks are approved or waived and there are no open blockers. An invalidated historical attempt does not keep a renewed, ready case blocked; `selectLaneReason` directs the operator to bind a new attempt.
+4. **Blocked** — a bound or issued snapshot changed and renewed review is incomplete.
+5. **Needs attention** — the due date is before the supplied clock or a track has `needs_action`.
+6. **In review** — a track is `ready_for_review` or `in_review`.
+7. **Needs attention** — safe fallback for incomplete work.
 
 Archived cases do not appear. Within each lane, expedited work sorts first, followed by due date and reference.
 
 ## Release binding and invalidation
 
-A release can be bound only when the case is release-ready and no bound or issued attempt is active. Binding records a deterministic fingerprint of release-relevant data: decedent, request, jurisdiction, track decisions, evidence identifiers/external references/revisions/sources/epistemic classes, and unresolved blocker identifiers/codes. The fingerprint is a change detector, not a cryptographic signature.
+A release can be bound only when the case is release-ready and no bound or issued attempt is active. Binding stores both a structured `ReleaseSnapshot` and its deterministic fingerprint. The snapshot contains release-relevant decedent, request, jurisdiction, track decisions, evidence identifiers/external references/revisions/sources/epistemic classes, and unresolved blocker identifiers/codes so the UI can explain later differences. The fingerprint is a change detector, not a cryptographic signature.
 
 Issuance requires the same current fingerprint and an eligible case. Any release-relevant change after binding or issuance marks that attempt `invalidated`, records the timestamp and reason, and appends a uniquely identified audit event. Assignment, binding, issuance, and archival do not invalidate a release. Attempts are never overwritten: after invalidation, a release manager binds a new, uniquely identified attempt while history remains available. Binding over a bound or issued attempt is rejected.
 
@@ -60,7 +61,7 @@ Issuance requires the same current fingerprint and an eligible case. Any release
 
 ## Commands and errors
 
-Supported commands are `assign_case`, `set_track_status`, `upsert_evidence`, `add_blocker`, `resolve_blocker`, `bind_release`, `issue_release`, and `archive_case`. Expected failures are values with one of these codes: `VERSION_CONFLICT`, `NOT_FOUND`, `FORBIDDEN`, `INVALID_TRANSITION`, `EVIDENCE_REQUIRED`, `NOT_RELEASE_READY`, `RELEASE_ALREADY_ACTIVE`, or `ALREADY_ARCHIVED`.
+Supported commands are `assign_case`, `set_track_status`, `upsert_evidence`, `add_blocker`, `resolve_blocker`, `bind_release`, `issue_release`, and `archive_case`. Expected failures are values with one of these codes: `VERSION_CONFLICT`, `NOT_FOUND`, `FORBIDDEN`, `INVALID_TIMESTAMP`, `INVALID_TRANSITION`, `EVIDENCE_REQUIRED`, `EVIDENCE_REVISION_CONFLICT`, `DUPLICATE_BLOCKER`, `NOT_RELEASE_READY`, `RELEASE_ALREADY_ACTIVE`, `RELEASE_ID_REUSED`, or `ALREADY_ARCHIVED`. Command, evidence-received, and blocker-created timestamps are rejected unless JavaScript can parse them as instants.
 
 ## Integration boundary
 
