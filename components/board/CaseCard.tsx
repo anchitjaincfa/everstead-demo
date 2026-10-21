@@ -14,11 +14,15 @@ const requestLabels: Record<CaseFile["requestType"], string> = {
 
 function formatDueDate(value: string, now: string) {
   const due = new Date(value);
-  const remaining = due.getTime() - Date.parse(now);
-  const hours = Math.max(1, Math.ceil(Math.abs(remaining) / 3_600_000));
+  const dueTime = Date.parse(value);
+  const nowTime = Date.parse(now);
+  const overdue = dueTime < nowTime;
+  const hours = overdue
+    ? Math.max(1, Math.ceil((nowTime - dueTime) / 3_600_000))
+    : Math.max(1, Math.ceil((dueTime - nowTime) / 3_600_000));
   const distance = hours < 24 ? `${hours}h` : `${Math.ceil(hours / 24)}d`;
   const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(due);
-  return remaining < 0 ? `${date} · ${distance} overdue` : `${date} · ${distance} left`;
+  return overdue ? `${date} · ${distance} overdue` : `${date} · ${distance} left`;
 }
 
 export function CaseCard({ caseFile, now }: Readonly<{ caseFile: CaseFile; now: string }>) {
