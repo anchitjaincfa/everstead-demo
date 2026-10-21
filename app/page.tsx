@@ -38,6 +38,9 @@ export default function Home() {
         <div className={styles.grid3}>
           <Link className={styles.card} href="/demo" style={{ textDecoration: "none", color: "inherit" }}><h3>Operations workspace</h3><p>See cases move through visible lanes based on deterministic domain rules.</p></Link>
           <Link className={styles.card} href="/demo/retort" style={{ textDecoration: "none", color: "inherit" }}><h3>Final check</h3><p>Inspect pass, stale, and revoked release states in a simulated retort workflow.</p></Link>
+          <Link className={styles.card} href="/demo/informant/preview" style={{ textDecoration: "none", color: "inherit" }}><h3>Requester preview</h3><p>Try the narrow, write-only channel without displaying case data.</p></Link>
+          <Link className={styles.card} href="/demo/rules" style={{ textDecoration: "none", color: "inherit" }}><h3>Illustrative rules</h3><p>Review fictional draft packs and the proposed approval lifecycle.</p></Link>
+          <Link className={styles.card} href="/demo/settings" style={{ textDecoration: "none", color: "inherit" }}><h3>Operations controls</h3><p>Explore local kill switches and deterministic template examples.</p></Link>
           <Link className={styles.card} href="/demo/downtime" style={{ textDecoration: "none", color: "inherit" }}><h3>Downtime mode</h3><p>See the manual packet, reconciliation sequence, and safe operating constraints.</p></Link>
         </div>
       </section>

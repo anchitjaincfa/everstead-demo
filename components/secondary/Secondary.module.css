@@ -7,6 +7,11 @@
 .navLinks a:hover { color: #174b39; text-decoration: underline; text-underline-offset: 4px; }
 .demoLabel { padding: 7px 10px; color: #174b39; background: #dce8df; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .main { max-width: 1240px; margin: 0 auto; padding: 44px clamp(18px, 4vw, 48px) 72px; }
+.demoSurface { max-width: 1240px; margin: 0 auto; }
+.subnav { display: flex; gap: 7px; overflow-x: auto; margin: -8px 0 20px; padding: 0 0 10px; scrollbar-width: thin; }
+.subnav a { flex: 0 0 auto; padding: 8px 11px; color: #28483a; background: #fffdf8; border: 1px solid #cbd3cc; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; }
+.subnav a:hover { color: #fff; background: #174b39; border-color: #174b39; }
+.inlineBoundary { margin: 34px 0 0; padding-top: 18px; color: #526159; border-top: 1px solid #ccd3ca; font-size: 11px; line-height: 1.55; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr); gap: clamp(32px, 7vw, 96px); align-items: end; padding: clamp(38px, 7vw, 88px) 0 72px; border-bottom: 1px solid #ccd3ca; }
 .eyebrow { margin: 0 0 14px; color: #567064; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .title { max-width: 850px; margin: 0; font: 500 clamp(48px, 8vw, 94px)/.96 Georgia, serif; letter-spacing: -.045em; }
@@ -57,7 +62,7 @@
 .checkIconWarn { background: #b2702f; }
 .checkIconDanger { background: #a64840; }
 .checkRow strong { display: block; font-size: 13px; }
-.checkRow small { color: #718078; }
+.checkRow small { color: #526159; }
 .formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .field { display: grid; gap: 7px; }
 .fieldFull { grid-column: 1 / -1; }
@@ -82,6 +87,9 @@
 .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform .15s; }
 .toggleOn { background: #174b39; }
 .toggleOn::after { transform: translateX(18px); }
+.toggleState { display: inline-block; min-width: 62px; margin-left: 8px; color: #37483f; font-size: 12px; font-weight: 750; text-align: right; }
+.effectList { display: grid; gap: 8px; margin: 18px 0 0; padding: 14px; background: #edf1eb; border-radius: 9px; }
+.effectList p { margin: 0; color: #37483f; font-size: 12px; line-height: 1.5; }
 .stepList { display: grid; gap: 12px; counter-reset: steps; }
 .step { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; padding: 18px; background: #fffdf8; border: 1px solid #d8ddd4; border-radius: 12px; }
 .step::before { counter-increment: steps; content: counter(steps); display: grid; place-items: center; width: 30px; height: 30px; color: white; background: #174b39; border-radius: 50%; font-size: 12px; font-weight: 800; }
@@ -89,5 +97,5 @@
 .step p { margin: 0; color: #65736c; font-size: 13px; line-height: 1.55; }
 .footer { max-width: 1240px; margin: 0 auto; padding: 26px clamp(18px, 4vw, 48px) 40px; color: #66746c; border-top: 1px solid #ccd3ca; font-size: 11px; line-height: 1.55; }
 @media (max-width: 840px) { .hero, .pageIntro, .sectionHead { grid-template-columns: 1fr; } .grid3, .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { align-items: start; } }
-@media (max-width: 600px) { .navLinks a:not(.demoLabel) { display: none; } .main { padding-top: 18px; } .hero { padding-top: 34px; } .grid2, .grid3, .grid4, .compare, .formGrid { grid-template-columns: 1fr; } .compare > div + div { border-left: 0; border-top: 1px solid #cdd5cd; } .section { padding: 50px 0; } .workbenchHead { flex-direction: column; } .checkRow { grid-template-columns: 24px 1fr; } .checkRow > :last-child { grid-column: 2; } }
+@media (max-width: 600px) { .nav { align-items: flex-start; flex-wrap: wrap; gap: 12px; } .navLinks { width: 100%; margin-left: 0; overflow-x: auto; padding-bottom: 5px; } .navLinks a { flex: 0 0 auto; } .demoLabel { margin-left: auto; } .main { padding-top: 18px; } .hero { padding-top: 34px; } .grid2, .grid3, .grid4, .compare, .formGrid { grid-template-columns: 1fr; } .compare > div + div { border-left: 0; border-top: 1px solid #cdd5cd; } .section { padding: 50px 0; } .workbenchHead { flex-direction: column; } .checkRow { grid-template-columns: 24px 1fr; } .checkRow > :last-child { grid-column: 2; } }
 @media (prefers-reduced-motion: reduce) { .toggle::after { transition: none; } }

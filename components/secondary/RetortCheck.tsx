@@ -1,24 +1,79 @@
 "use client";
 
 import { useState } from "react";
+import {
+  TRACK_IDS,
+  currentRelease,
+  isReleaseReady,
+  releaseIsCurrent,
+  selectLaneReason,
+  type CaseFile,
+  type TrackId,
+} from "@everstead/domain-core";
 import styles from "./Secondary.module.css";
 
-type State = "pass" | "stale" | "revoked";
-const states: Record<State, { label: string; detail: string; rows: Array<[string, string, "ok" | "warn" | "danger"]> }> = {
-  pass: { label: "Eligible in this simulation", detail: "All required tracks match the bound input snapshot. A human release decision would still be required.", rows: [["Identity track", "Approved · revision 4", "ok"], ["Medical certification", "Approved · revision 7", "ok"], ["Disposition authorization", "Approved · revision 3", "ok"], ["Release binding", "Matches current inputs", "ok"]] },
-  stale: { label: "Blocked — source is stale", detail: "The recorded medical source has changed since review. Refresh and review before creating a new binding.", rows: [["Identity track", "Approved · revision 4", "ok"], ["Medical certification", "Source revision 8 available", "warn"], ["Disposition authorization", "Approved · revision 3", "ok"], ["Release binding", "Snapshot no longer current", "warn"]] },
-  revoked: { label: "Prior release revoked", detail: "A bound input changed after the simulated release. The prior artifact remains in history but must not be treated as current.", rows: [["Identity track", "Legal name amended", "danger"], ["Medical certification", "Approved · revision 7", "ok"], ["Disposition authorization", "Approved · revision 3", "ok"], ["Release binding", "Invalidated by later event", "danger"]] },
+type View = "pass" | "stale" | "revoked";
+const trackLabels: Record<TrackId, string> = {
+  intake: "Intake",
+  identity: "Identity",
+  authority: "Authority",
+  record: "Record",
+  fees: "Fees",
+  clearances: "Clearances",
+  release: "Release",
 };
 
-export function RetortCheck() {
-  const [active, setActive] = useState<State>("pass");
-  const selected = states[active];
+function latestRevision(caseFile: CaseFile, trackId: TrackId): number | undefined {
+  const revisions = caseFile.tracks[trackId].evidence.map((item) => item.revision);
+  return revisions.length ? Math.max(...revisions) : undefined;
+}
+
+function boundRevision(caseFile: CaseFile, trackId: TrackId): number | undefined {
+  const snapshot = currentRelease(caseFile)?.snapshot.tracks.find((track) => track.id === trackId);
+  const revisions = snapshot?.evidence.map((item) => item.revision) ?? [];
+  return revisions.length ? Math.max(...revisions) : undefined;
+}
+
+export function RetortCheck({ passedCase, invalidatedCase, now }: { passedCase: CaseFile; invalidatedCase: CaseFile; now: string }) {
+  const [view, setView] = useState<View>("pass");
+  const caseFile = view === "pass" ? passedCase : invalidatedCase;
+  const release = currentRelease(caseFile);
+  const ready = isReleaseReady(caseFile);
+  const current = releaseIsCurrent(caseFile, release);
+  const laneReason = selectLaneReason(caseFile, now);
+  const label = view === "pass" && ready && current
+    ? "Check passed — matches bound inputs"
+    : view === "stale"
+      ? "Check blocked — changed input needs review"
+      : "Prior release revoked — bound inputs changed";
+  const detail = view === "pass"
+    ? `${release?.id} is ${release?.status} and its recorded fingerprint matches all current inputs. This check does not create a new release.`
+    : view === "stale"
+      ? `${caseFile.reference} is not release-ready: ${laneReason.summary} ${laneReason.nextAction}`
+      : `${release?.id} remains in history with domain status “${release?.status}.” It must not be treated as current.`;
+
   return <div className={styles.workbench}>
-    <div className={styles.workbenchHead}><div><h2>Case EVS-1047 · final check</h2><p>Fictional case · fixed demo clock · no release will be issued</p></div><span className={`${styles.pill} ${active === "stale" ? styles.pillWarn : active === "revoked" ? styles.pillDanger : ""}`}>{selected.label}</span></div>
-    <div className={styles.tabs} role="group" aria-label="Choose simulated release state">
-      {(["pass", "stale", "revoked"] as State[]).map((state) => <button className={`${styles.tab} ${active === state ? styles.tabActive : ""}`} onClick={() => setActive(state)} key={state} type="button">{state === "pass" ? "Passing check" : state === "stale" ? "Stale source" : "Revoked release"}</button>)}
+    <div className={styles.workbenchHead}><div><h2>{caseFile.reference} · final check</h2><p>{caseFile.jurisdiction} · fictional seed case · no release will be created</p></div><span className={`${styles.pill} ${view === "stale" ? styles.pillWarn : view === "revoked" ? styles.pillDanger : ""}`}>{label}</span></div>
+    <div className={styles.tabs} role="group" aria-label="Choose release-state explanation">
+      {(["pass", "stale", "revoked"] as View[]).map((option) => <button aria-pressed={view === option} className={`${styles.tab} ${view === option ? styles.tabActive : ""}`} onClick={() => setView(option)} key={option} type="button">{option === "pass" ? "Current release" : option === "stale" ? "Changed source" : "Revoked release"}</button>)}
     </div>
-    <p className={styles.notice}>{selected.detail}</p>
-    <div className={styles.checkList}>{selected.rows.map(([title, note, tone]) => <div className={styles.checkRow} key={title}><span className={`${styles.checkIcon} ${tone === "warn" ? styles.checkIconWarn : tone === "danger" ? styles.checkIconDanger : ""}`} aria-hidden="true">{tone === "ok" ? "✓" : "!"}</span><div><strong>{title}</strong><small>{note}</small></div><span className={styles.pill}>{tone === "ok" ? "Current" : tone === "warn" ? "Review needed" : "Invalid"}</span></div>)}</div>
+    <div aria-live="polite" aria-atomic="true">
+      <p className={styles.notice}>{detail}</p>
+      <div className={styles.checkList}>
+        {TRACK_IDS.map((trackId) => {
+          const track = caseFile.tracks[trackId];
+          const latest = latestRevision(caseFile, trackId);
+          const bound = boundRevision(caseFile, trackId);
+          const boundStatus = release?.snapshot.tracks.find((item) => item.id === trackId)?.status;
+          const changed = Boolean(release && (track.status !== boundStatus || latest !== bound));
+          const tone = changed ? (view === "revoked" ? "danger" : "warn") : "ok";
+          const note = changed
+            ? `${track.status.replaceAll("_", " ")} · current revision ${latest ?? "none"}; bound revision ${bound ?? "none"}`
+            : `${track.status.replaceAll("_", " ")} · recorded source revision ${latest ?? "none"}`;
+          return <div className={styles.checkRow} key={trackId}><span className={`${styles.checkIcon} ${tone === "warn" ? styles.checkIconWarn : tone === "danger" ? styles.checkIconDanger : ""}`} aria-hidden="true">{tone === "ok" ? "✓" : "!"}</span><div><strong>{trackLabels[trackId]}</strong><small>{note}</small></div><span className={styles.pill}>{changed ? (view === "revoked" ? "Invalidated" : "Review needed") : "Matches binding"}</span></div>;
+        })}
+        <div className={styles.checkRow}><span className={`${styles.checkIcon} ${current ? "" : styles.checkIconDanger}`} aria-hidden="true">{current ? "✓" : "!"}</span><div><strong>Release binding</strong><small>{release?.id} · domain status {release?.status} · fingerprint {release?.fingerprint}</small></div><span className={styles.pill}>{current ? "Current" : "Not current"}</span></div>
+      </div>
+    </div>
   </div>;
 }
