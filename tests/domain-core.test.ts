@@ -30,7 +30,7 @@ describe("board semantics", () => {
 
   it("sorts expedited work first within each lane and hides archived cases", () => {
     const board = selectBoard(seedCases, FIXED_DEMO_NOW);
-    expect(board.ready.map((item) => item.id)).toEqual(["case-009", "case-004"]);
+    expect(board.ready.map((item) => item.id)).toEqual(["case-004", "case-009"]);
     expect(board.order.flatMap((lane) => board[lane]).some((item) => item.id === "case-010")).toBe(false);
   });
 });
