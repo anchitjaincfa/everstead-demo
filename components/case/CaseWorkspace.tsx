@@ -70,7 +70,7 @@ export function CaseWorkspace({ initialCase }: { initialCase: CaseFile }) {
   const currentSnapshot = releaseSnapshot(caseFile);
   const currentFingerprint = releaseFingerprint(caseFile);
   const allEvidence = useMemo(() => TRACK_IDS.flatMap((id) => caseFile.tracks[id].evidence.map((item) => ({ ...item, trackId: id }))), [caseFile]);
-  const bindCommand: Command = { type: "bind_release", caseId: caseFile.id, releaseId: `REL-${caseFile.reference.slice(3)}-V${caseFile.version + 1}`, actorId: `demo-${persona.replaceAll("_", "-")}`, actorPersona: persona, at: now, expectedVersion: caseFile.version };
+  const bindCommand = { type: "bind_release", caseId: caseFile.id, releaseId: `REL-${caseFile.reference.slice(3)}-V${caseFile.version + 1}`, actorId: `demo-${persona.replaceAll("_", "-")}`, actorPersona: persona, at: now, expectedVersion: caseFile.version } satisfies Command;
   const bindPreview = executeCommand(caseFile, bindCommand);
   const canBind = personaCan(persona, requiredCapability(bindCommand)) && bindPreview.ok;
   const staleChanges = activeRelease ? snapshotDifferences(activeRelease.snapshot, currentSnapshot) : [];
