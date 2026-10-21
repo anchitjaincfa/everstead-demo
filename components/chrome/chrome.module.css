@@ -33,7 +33,7 @@
 .systemBoundary { margin-top: auto; padding: 13px; color: var(--muted); background: rgb(255 255 255 / 42%); border: 1px solid var(--line); border-radius: 10px; }
 .systemBoundary strong { color: var(--ink); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 .systemBoundary p { margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
-.main { min-width: 0; padding: 32px clamp(18px, 3vw, 44px) 46px; }
+.main { min-width: 0; padding: 32px clamp(18px, 3vw, 44px) 46px; scroll-margin-top: 130px; }
 .shell :is(a, button, select, input):focus-visible { outline: 3px solid rgb(197 139 43 / 55%); outline-offset: 2px; }
 
 @media (max-width: 1080px) {

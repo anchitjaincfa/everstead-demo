@@ -4,10 +4,10 @@ import { SyntheticBanner } from "./SyntheticBanner";
 import styles from "./chrome.module.css";
 
 const navItems = [
-  { label: "Case board", href: "/demo#case-board", icon: "board" },
-  { label: "Desk summary", href: "/demo#desk-summary", icon: "insights" },
-  { label: "Ready queue", href: "/demo#ready-lane", icon: "queue" },
-  { label: "Released", href: "/demo#released-lane", icon: "release" },
+  { label: "Case board", href: "/demo/#case-board", icon: "board" },
+  { label: "Desk summary", href: "/demo/#desk-summary", icon: "insights" },
+  { label: "Ready queue", href: "/demo/#ready-lane", icon: "queue" },
+  { label: "Released", href: "/demo/#released-lane", icon: "release" },
 ] as const;
 
 function NavIcon({ name }: Readonly<{ name: (typeof navItems)[number]["icon"] }>) {
@@ -23,7 +23,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
       <a className={styles.skipLink} href="#main-content">Skip to case board</a>
       <SyntheticBanner />
       <header className={styles.topbar}>
-        <a className={styles.brand} href="/demo" aria-label="Everstead demo home">
+        <a className={styles.brand} href="/demo/" aria-label="Everstead demo home">
           <span className={styles.brandMark} aria-hidden="true">E</span>
           <span><strong>Everstead</strong><small>Certificate &amp; Clearance Desk</small></span>
         </a>

@@ -106,7 +106,7 @@ export function BoardWorkspace() {
 
       <section className={styles.summary} id="desk-summary" aria-label="Desk summary">
         <div><span>Open cases</span><strong>{openCount}</strong><small>Active workload</small></div>
-        <div><span>Needs attention</span><strong>{attentionCount}</strong><small>Selector-derived queues</small></div>
+        <div><span>Blocked + attention</span><strong>{attentionCount}</strong><small>Cases needing operator action</small></div>
         <div><span>Ready to release</span><strong>{fullBoard.ready.length}</strong><small>Across all active cases</small></div>
         <div><span>Released</span><strong>{fullBoard.released.length}</strong><small>Current snapshots</small></div>
       </section>

@@ -20,7 +20,7 @@ function formatDueDate(value: string, now: string) {
   const hours = overdue
     ? Math.max(1, Math.ceil((nowTime - dueTime) / 3_600_000))
     : Math.max(1, Math.ceil((dueTime - nowTime) / 3_600_000));
-  const distance = hours < 24 ? `${hours}h` : `${Math.ceil(hours / 24)}d`;
+  const distance = hours < 48 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
   const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(due);
   return overdue ? `${date} · ${distance} overdue` : `${date} · ${distance} left`;
 }
