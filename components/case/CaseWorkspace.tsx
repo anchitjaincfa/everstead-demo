@@ -59,9 +59,11 @@ export function CaseWorkspace({ initialCase }: { initialCase: CaseFile }) {
   const [activeTrack, setActiveTrack] = useState<TrackId>(() => TRACK_IDS.find((id) => !["approved", "waived"].includes(initialCase.tracks[id].status)) ?? "release");
   const [showRelease, setShowRelease] = useState(false);
   const [releaseAccepted, setReleaseAccepted] = useState(false);
+  const [issueAccepted, setIssueAccepted] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
   const releaseButtonRef = useRef<HTMLButtonElement>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const actionMessageRef = useRef<HTMLDivElement>(null);
   const progress = selectCaseProgress(caseFile);
   const lane = selectLaneReason(caseFile, now);
   const track = caseFile.tracks[activeTrack];
@@ -73,6 +75,9 @@ export function CaseWorkspace({ initialCase }: { initialCase: CaseFile }) {
   const bindCommand = { type: "bind_release", caseId: caseFile.id, releaseId: `REL-${caseFile.reference.slice(3)}-V${caseFile.version + 1}`, actorId: `demo-${persona.replaceAll("_", "-")}`, actorPersona: persona, at: now, expectedVersion: caseFile.version } satisfies Command;
   const bindPreview = executeCommand(caseFile, bindCommand);
   const canBind = personaCan(persona, requiredCapability(bindCommand)) && bindPreview.ok;
+  const issueCommand = { type: "issue_release", caseId: caseFile.id, actorId: `demo-${persona.replaceAll("_", "-")}`, actorPersona: persona, at: now, expectedVersion: caseFile.version } satisfies Command;
+  const issuePreview = executeCommand(caseFile, issueCommand);
+  const canIssue = personaCan(persona, requiredCapability(issueCommand)) && issuePreview.ok;
   const canReadAudit = personaCan(persona, "audit:read");
   const staleChanges = activeRelease ? snapshotDifferences(activeRelease.snapshot, currentSnapshot) : [];
   const releaseDeskHeading = caseFile.archivedAt
@@ -103,6 +108,11 @@ export function CaseWorkspace({ initialCase }: { initialCase: CaseFile }) {
     return () => window.removeEventListener("keydown", close);
   }, [showRelease]);
 
+  useEffect(() => {
+    setIssueAccepted(false);
+    setReleaseAccepted(false);
+  }, [persona, activeRelease?.id, caseFile.version]);
+
   if (persona === "requester") return <RequesterView caseFile={caseFile} allowed={caseFile.id === "case-001"} now={now} />;
 
   function resolveBlocker(blockerId: string) {
@@ -117,12 +127,20 @@ export function CaseWorkspace({ initialCase }: { initialCase: CaseFile }) {
     if (result.ok) { setReleaseAccepted(false); setShowRelease(false); releaseButtonRef.current?.focus(); }
   }
 
+  function issueRelease() {
+    const releaseId = activeRelease?.id;
+    const result = runCommand(issueCommand);
+    setActionMessage(result.ok ? `Release ${releaseId} issued against the current bound fingerprint.` : result.message);
+    if (result.ok) setIssueAccepted(false);
+    requestAnimationFrame(() => actionMessageRef.current?.focus());
+  }
+
   return <div className={styles.page}>
     <div className={styles.breadcrumb}><Link href="/demo/">Case board</Link><span aria-hidden="true">/</span><span>{caseFile.reference}</span></div>
     <section className={styles.caseHeader} aria-labelledby="case-title"><div><div className={styles.headerMeta}><span>{caseFile.reference}</span><span>{caseFile.jurisdiction}</span><span className={styles[caseFile.priority]}>{caseFile.priority}</span></div><h1 id="case-title">{caseFile.decedent.displayName}</h1><p>{caseFile.requestType.replaceAll("_", " ")} · requested by {caseFile.informant.displayName} ({caseFile.informant.relationship})</p></div><div className={styles.dueBox}><span>Due</span><strong>{formatDate(caseFile.dueAt)} ET</strong><small>Owner · {caseFile.ownerId ?? "Unassigned"}</small></div></section>
     {caseFile.archivedAt && <div className={styles.notice}>Archived {formatDate(caseFile.archivedAt)} ET. Domain commands are disabled because this case is read-only.</div>}
     {activeRelease?.status === "invalidated" && <div className={styles.alert} role="status"><strong>Release inputs changed.</strong> {activeRelease.invalidationReason}<ul>{staleChanges.map((change) => <li key={change}>{change}</li>)}</ul></div>}
-    {actionMessage && <div className={styles.actionMessage} role="status">{actionMessage}</div>}
+    {actionMessage && <div ref={actionMessageRef} className={styles.actionMessage} role="status" tabIndex={-1}>{actionMessage}</div>}
     <section className={styles.nextAction} aria-label="Next action"><div><p className={styles.kicker}>Next best action</p><h2>{caseFile.archivedAt ? "No action · case archived" : selectCaseNextAction(caseFile, now)}</h2><p>{caseFile.archivedAt ? "Archived cases are retained as read-only history." : lane.summary}</p></div><div className={styles.progressSummary}><strong>{progress.approved}/{progress.total}</strong><span>tracks satisfied</span></div></section>
     <div className={styles.workspace}>
       <aside className={styles.trackRail} aria-label="Case tracks"><p className={styles.kicker}>Seven-track checklist</p>{TRACK_IDS.map((id, index) => { const item = caseFile.tracks[id]; return <button key={id} className={`${styles.trackButton} ${activeTrack === id ? styles.activeTrack : ""}`} onClick={() => setActiveTrack(id)} aria-pressed={activeTrack === id}><span className={styles.trackIndex}>{index + 1}</span><span><strong>{trackLabels[id]}</strong><small>{statusLabels[item.status]}</small></span><EvidenceCount count={item.evidence.length} /></button>; })}</aside>
@@ -138,7 +156,18 @@ export function CaseWorkspace({ initialCase }: { initialCase: CaseFile }) {
       <aside className={styles.contextColumn}>
         <section className={styles.sidePanel}><p className={styles.kicker}>Case facts</p><dl className={styles.facts}><div><dt>Decedent ref</dt><dd>{caseFile.decedent.externalRef}</dd></div><div><dt>Requester ref</dt><dd>{caseFile.informant.externalRef}</dd></div><div><dt>Case version</dt><dd>v{caseFile.version}</dd></div><div><dt>Received</dt><dd>{formatDate(caseFile.receivedAt)} ET</dd></div></dl></section>
         <section className={styles.sidePanel}><div className={styles.rowBetween}><p className={styles.kicker}>Evidence index</p><EvidenceCount count={allEvidence.length} /></div><ul className={styles.sourceList}>{allEvidence.map((item) => <li key={`${item.trackId}-${item.id}`}><span><strong>{trackLabels[item.trackId]}</strong><small>{item.externalRef} · r{item.revision}</small></span><ProvenanceChip kind={item.epistemicClass} /></li>)}</ul></section>
-        <section className={styles.sidePanel}><p className={styles.kicker}>Release desk</p><h3>{releaseDeskHeading}</h3><p className={styles.muted}>{activeRelease ? `Latest attempt ${activeRelease.id} is ${activeRelease.status}.` : "No release attempt is recorded."}</p><button ref={releaseButtonRef} className={styles.primaryButton} onClick={() => setShowRelease(true)}>Review release inputs</button><Link className={styles.printLink} href={`/demo/case/${caseFile.id}/packet`}>Open printable packet ↗</Link></section>
+        <section className={styles.sidePanel}>
+          <p className={styles.kicker}>Release desk</p><h3>{releaseDeskHeading}</h3>
+          <p className={styles.muted}>{activeRelease ? `Latest attempt ${activeRelease.id} is ${activeRelease.status}.` : "No release attempt is recorded."}</p>
+          <button ref={releaseButtonRef} className={styles.primaryButton} onClick={() => setShowRelease(true)}>Review release inputs</button>
+          {activeRelease?.status === "bound" && <fieldset className={styles.issuePanel}>
+            <legend>Issue bound release</legend>
+            <label className={styles.checkRow}><input type="checkbox" checked={issueAccepted} onChange={(event) => setIssueAccepted(event.target.checked)} disabled={!canIssue} aria-describedby={!canIssue ? `issue-reason-${caseFile.id}` : undefined} /> I confirm the saved fingerprint matches the current eligible case and want to record issuance.</label>
+            {!issuePreview.ok && <p className={styles.validationMessage} id={`issue-reason-${caseFile.id}`}>{personaCan(persona, requiredCapability(issueCommand)) ? issuePreview.message : `${personaLabel} does not have release issuance capability.`}</p>}
+            <button className={styles.primaryButton} disabled={!canIssue || !issueAccepted} onClick={issueRelease}>Issue release</button>
+          </fieldset>}
+          <Link className={styles.printLink} href={`/demo/case/${caseFile.id}/packet`}>Open printable packet ↗</Link>
+        </section>
       </aside>
     </div>
     {showRelease && <div className={styles.modalBackdrop} role="presentation" onMouseDown={() => { setShowRelease(false); releaseButtonRef.current?.focus(); }}><section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="release-title" onMouseDown={(event) => event.stopPropagation()}><button ref={modalCloseRef} className={styles.closeButton} onClick={() => { setShowRelease(false); releaseButtonRef.current?.focus(); }} aria-label="Close release review">×</button><p className={styles.kicker}>Release input review</p><h2 id="release-title">Saved snapshot and current inputs</h2><p>The fingerprint detects changes; it is not a cryptographic signature or finding of legal sufficiency.</p><div className={styles.snapshotGrid}>{activeRelease ? <SnapshotPanel title={`Saved · ${activeRelease.id} (${activeRelease.status})`} snapshot={activeRelease.snapshot} fingerprint={activeRelease.fingerprint} /> : <div className={styles.emptyState}><strong>No saved release snapshot</strong><p>A successful bind creates the first immutable attempt.</p></div>}<SnapshotPanel title="Current release inputs" snapshot={currentSnapshot} fingerprint={currentFingerprint} /></div>{activeRelease && <div className={styles.diffBox}><strong>Derived comparison</strong>{staleChanges.length ? <ul>{staleChanges.map((change) => <li key={change}>{change}</li>)}</ul> : <p>Saved and current structured inputs match.</p>}</div>}<label className={styles.checkRow}><input type="checkbox" checked={releaseAccepted} onChange={(event) => setReleaseAccepted(event.target.checked)} disabled={!canBind} /> I reviewed the covered input categories and understand this demo does not issue an official document.</label>{!bindPreview.ok && <p className={styles.validationMessage}>{bindPreview.message}</p>}{bindPreview.ok && !personaCan(persona, requiredCapability(bindCommand)) && <p className={styles.validationMessage}>{PERSONAS[persona].label} does not have release binding capability.</p>}<div className={styles.buttonRow}><button className={styles.primaryButton} disabled={!canBind || !releaseAccepted} onClick={bindRelease}>Bind release snapshot</button><button className={styles.secondaryButton} onClick={() => { setShowRelease(false); releaseButtonRef.current?.focus(); }}>Close</button></div></section></div>}

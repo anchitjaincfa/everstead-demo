@@ -31,4 +31,7 @@ npm run build
 ```
 
 See [the domain contract](docs/CONTRACT.md) for invariants and [the delivery plan](docs/PLAN.md) for staged scope.
+
+The demo includes a board, ten static case workspaces, source-lineage review, domain-backed release binding and issuance, and printable synthetic coordination packets. Release snapshots are visible to desk personas with case access; command-level audit history requires the separate `audit:read` capability.
+
 See [the architecture reference](docs/ARCHITECTURE.md) for system boundaries, proposed production modules, security and reliability intent, and launch gates.
