@@ -154,7 +154,7 @@ describe("command rejection paths", () => {
     expect(executeCommand(caseFile, {
       type: "set_track_status", caseId: caseFile.id, trackId: "authority", status: "approved",
       actorId: "reviewer-1", actorPersona: "review_specialist", at: FIXED_DEMO_NOW, expectedVersion: caseFile.version,
-    })).toMatchObject({ ok: false, code: "DUPLICATE_BLOCKER" });
+    })).toMatchObject({ ok: false, code: "INVALID_TRANSITION" });
     expect(executeCommand(caseFile, {
       type: "set_track_status", caseId: caseFile.id, trackId: "authority", status: "ready_for_review",
       actorId: "coordinator-1", actorPersona: "intake_coordinator", at: FIXED_DEMO_NOW, expectedVersion: caseFile.version,
@@ -167,7 +167,7 @@ describe("command rejection paths", () => {
       type: "add_blocker", caseId: blocked.id,
       blocker: { id: "blk-001", code: "DUPLICATE", summary: "duplicate", createdAt: FIXED_DEMO_NOW },
       actorId: "coordinator-1", actorPersona: "intake_coordinator", at: FIXED_DEMO_NOW, expectedVersion: blocked.version,
-    })).toMatchObject({ ok: false, code: "INVALID_TRANSITION" });
+    })).toMatchObject({ ok: false, code: "DUPLICATE_BLOCKER" });
     expect(executeCommand(blocked, {
       type: "resolve_blocker", caseId: blocked.id, blockerId: "missing", actorId: "coordinator-1",
       actorPersona: "intake_coordinator", at: FIXED_DEMO_NOW, expectedVersion: blocked.version,
