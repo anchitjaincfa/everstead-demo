@@ -16,6 +16,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Refresh lockfile for patched Next.js
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Capture patched lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: patched-package-lock
+          path: package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm test
