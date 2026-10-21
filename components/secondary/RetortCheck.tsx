@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   TRACK_IDS,
   currentRelease,
@@ -10,6 +11,7 @@ import {
   type CaseFile,
   type TrackId,
 } from "@everstead/domain-core";
+import { useDemo } from "@/components/demo/DemoProvider";
 import styles from "./Secondary.module.css";
 
 type View = "current" | "invalidated";
@@ -34,9 +36,30 @@ function boundRevision(caseFile: CaseFile, trackId: TrackId): number | undefined
   return revisions.length ? Math.max(...revisions) : undefined;
 }
 
-export function RetortCheck({ passedCase, invalidatedCase, now }: { passedCase: CaseFile; invalidatedCase: CaseFile; now: string }) {
-  const [view, setView] = useState<View>("current");
-  const caseFile = view === "current" ? passedCase : invalidatedCase;
+export function RetortCheck() {
+  const { cases, now, persona, personaLabel } = useDemo();
+  const [requestedView, setRequestedView] = useState<View>("current");
+
+  if (persona === "requester") {
+    return <section className={styles.workbench} aria-labelledby="retort-access-title"><div className={styles.workbenchHead}><div><h2 id="retort-access-title">Final check unavailable</h2><p>{personaLabel} access</p></div><span className={`${styles.pill} ${styles.pillWarn}`}>Desk-only view</span></div><p className={styles.notice}>The requester persona cannot view release candidates, evidence revisions, fingerprints, or other cases. Open the case board to view the associated synthetic request status.</p><div className={styles.actions}><Link className={styles.secondary} href="/demo">Return to request status</Link></div></section>;
+  }
+
+  const currentCase = cases.find((item) => {
+    const release = currentRelease(item);
+    return Boolean(release && release.status !== "invalidated" && isReleaseReady(item) && releaseIsCurrent(item, release));
+  });
+  const invalidatedCase = cases.find((item) => !item.archivedAt && currentRelease(item)?.status === "invalidated");
+  const available = [
+    ...(currentCase ? [{ view: "current" as const, caseFile: currentCase }] : []),
+    ...(invalidatedCase ? [{ view: "invalidated" as const, caseFile: invalidatedCase }] : []),
+  ];
+  const selected = available.find((item) => item.view === requestedView) ?? available[0];
+
+  if (!selected) {
+    return <section className={styles.workbench} aria-labelledby="retort-empty-title"><div className={styles.workbenchHead}><div><h2 id="retort-empty-title">No release state to inspect</h2><p>{personaLabel} · active demo workspace</p></div><span className={`${styles.pill} ${styles.pillWarn}`}>No candidate</span></div><p className={styles.notice}>The current workspace has no release that is both current and release-ready, and no invalidated release in history. Update a synthetic case or reset the demo to restore an example.</p><div className={styles.actions}><Link className={styles.secondary} href="/demo">Open case board</Link></div></section>;
+  }
+
+  const { view, caseFile } = selected;
   const release = currentRelease(caseFile);
   const ready = isReleaseReady(caseFile);
   const current = releaseIsCurrent(caseFile, release);
@@ -49,9 +72,9 @@ export function RetortCheck({ passedCase, invalidatedCase, now }: { passedCase: 
     : `${release?.id} remains in history with status “${release?.status}.” ${laneReason.summary} ${laneReason.nextAction}`;
 
   return <div className={styles.workbench}>
-    <div className={styles.workbenchHead}><div><h2>{caseFile.reference} · final check</h2><p>{caseFile.jurisdiction} · fictional seed case · no release will be created</p></div><span className={`${styles.pill} ${passed ? "" : styles.pillDanger}`}>{label}</span></div>
+    <div className={styles.workbenchHead}><div><h2>{caseFile.reference} · final check</h2><p>{caseFile.jurisdiction} · active synthetic case · no release will be created</p></div><span className={`${styles.pill} ${passed ? "" : styles.pillDanger}`}>{label}</span></div>
     <div className={styles.tabs} role="group" aria-label="Choose release-state explanation">
-      {(["current", "invalidated"] as View[]).map((option) => <button aria-pressed={view === option} className={`${styles.tab} ${view === option ? styles.tabActive : ""}`} onClick={() => setView(option)} key={option} type="button">{option === "current" ? "Current release" : "Invalidated release"}</button>)}
+      {available.map(({ view: option }) => <button aria-pressed={view === option} className={`${styles.tab} ${view === option ? styles.tabActive : ""}`} onClick={() => setRequestedView(option)} key={option} type="button">{option === "current" ? "Current release" : "Invalidated release"}</button>)}
     </div>
     <p className={styles.notice} aria-live="polite" aria-atomic="true"><strong>{label}.</strong> {detail}</p>
     <div className={styles.checkList}>
