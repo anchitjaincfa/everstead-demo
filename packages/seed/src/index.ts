@@ -11,8 +11,8 @@ import {
 const RECEIVED = "2026-10-28T15:30:00.000Z";
 
 function tracks(approvedCount: number, nextStatus: TrackStatus = "collecting"): Record<TrackId, Track> {
-  return Object.fromEntries(
-    TRACK_IDS.map((id, index) => [id, {
+  return TRACK_IDS.reduce<Record<TrackId, Track>>((result, id, index) => {
+    result[id] = {
       id,
       status: index < approvedCount ? "approved" : index === approvedCount ? nextStatus : "not_started",
       evidence: index < approvedCount ? [{
@@ -23,8 +23,9 @@ function tracks(approvedCount: number, nextStatus: TrackStatus = "collecting"): 
         source: index % 2 === 0 ? "case_system" : "edrs",
       }] : [],
       reviewedAt: index < approvedCount ? "2026-10-30T17:00:00.000Z" : undefined,
-    }]),
-  ) as Record<TrackId, Track>;
+    };
+    return result;
+  }, {} as Record<TrackId, Track>);
 }
 
 interface SeedOptions {
