@@ -104,7 +104,7 @@ export function BoardWorkspace() {
         </button>
       </header>
 
-      <section className={styles.summary} id="desk-summary" aria-label="Desk summary">
+      <section className={styles.summary} id="desk-summary" aria-label="Desk summary" tabIndex={-1}>
         <div><span>Open cases</span><strong>{openCount}</strong><small>Active workload</small></div>
         <div><span>Blocked + attention</span><strong>{attentionCount}</strong><small>Cases needing operator action</small></div>
         <div><span>Ready to release</span><strong>{fullBoard.ready.length}</strong><small>Across all active cases</small></div>
@@ -127,7 +127,7 @@ export function BoardWorkspace() {
 
       <section className={styles.board} id="case-board" aria-label="Cases grouped by workflow status" tabIndex={0}>
         {board.order.map((lane) => (
-          <section className={styles.lane} id={`${lane}-lane`} key={lane} aria-labelledby={`${lane}-heading`}>
+          <section className={styles.lane} id={`${lane}-lane`} key={lane} aria-labelledby={`${lane}-heading`} tabIndex={-1}>
             <header>
               <div><h2 id={`${lane}-heading`}>{board.labels[lane]}</h2><p>{laneDescriptions[lane]}</p></div>
               <span className={styles.laneCount}>{board[lane].length}<span className={styles.visuallyHidden}> cases</span></span>
