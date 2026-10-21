@@ -11,6 +11,7 @@
 .subnav { display: flex; gap: 7px; overflow-x: auto; margin: -8px 0 20px; padding: 0 0 10px; scrollbar-width: thin; }
 .subnav a { flex: 0 0 auto; padding: 8px 11px; color: #28483a; background: #fffdf8; border: 1px solid #cbd3cc; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; }
 .subnav a:hover { color: #fff; background: #174b39; border-color: #174b39; }
+.subnav a[aria-current="page"] { color: #fff; background: #174b39; border-color: #174b39; }
 .inlineBoundary { margin: 34px 0 0; padding-top: 18px; color: #526159; border-top: 1px solid #ccd3ca; font-size: 11px; line-height: 1.55; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr); gap: clamp(32px, 7vw, 96px); align-items: end; padding: clamp(38px, 7vw, 88px) 0 72px; border-bottom: 1px solid #ccd3ca; }
 .eyebrow { margin: 0 0 14px; color: #567064; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
@@ -36,7 +37,7 @@
 .card h2, .card h3, .card h4 { margin: 0 0 10px; font: 500 22px Georgia, serif; }
 .card p { margin: 0; color: #5f6e66; font-size: 14px; line-height: 1.6; }
 .card ul { margin: 15px 0 0; padding-left: 18px; color: #526159; font-size: 13px; line-height: 1.7; }
-.number { display: block; margin-bottom: 28px; color: #8a968f; font: 500 13px Georgia, serif; }
+.number { display: block; margin-bottom: 28px; color: #5f6e66; font: 500 13px Georgia, serif; }
 .compare { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #cdd5cd; border-radius: 16px; overflow: hidden; }
 .compare > div { padding: 28px; background: #fffdf8; }
 .compare > div + div { border-left: 1px solid #cdd5cd; background: #e5eee8; }
@@ -83,7 +84,7 @@
 .setting:last-child { border-bottom: 0; }
 .setting strong { display: block; margin-bottom: 4px; font-size: 14px; }
 .setting p { margin: 0; color: #65736c; font-size: 12px; line-height: 1.5; }
-.toggle { position: relative; flex: 0 0 auto; width: 42px; height: 24px; margin-top: 2px; padding: 0; background: #bac3bc; border: 0; border-radius: 99px; cursor: pointer; }
+.toggle { position: relative; flex: 0 0 auto; width: 42px; height: 24px; margin-top: 2px; padding: 0; background: #7c8a82; border: 1px solid #64736b; border-radius: 99px; cursor: pointer; }
 .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform .15s; }
 .toggleOn { background: #174b39; }
 .toggleOn::after { transform: translateX(18px); }

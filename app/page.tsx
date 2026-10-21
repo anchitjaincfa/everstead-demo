@@ -4,7 +4,7 @@ import { PageShell, styles } from "../components/secondary/PageShell";
 const workflow = [
   ["01", "See the whole desk", "A shared queue makes ownership, due dates, blockers, and review state visible without turning email into a shadow case system."],
   ["02", "Review with context", "Evidence references, revisions, and decisions stay attached to the track they concern, with a human reviewer responsible for approval."],
-  ["03", "Release with lineage", "A final check binds the release attempt to a specific input snapshot and surfaces later changes as stale or revoked."],
+  ["03", "Release with lineage", "A final check binds the release attempt to a specific input snapshot and marks that binding invalid when relevant inputs change."],
 ];
 
 export default function Home() {
@@ -37,7 +37,7 @@ export default function Home() {
         <div className={styles.sectionHead}><h2>Explore the operating model.</h2><p>Start with the desk, then inspect the simulated final check, a write-only informant view, fictional rules, safety controls, and the downtime packet.</p></div>
         <div className={styles.grid3}>
           <Link className={styles.card} href="/demo" style={{ textDecoration: "none", color: "inherit" }}><h3>Operations workspace</h3><p>See cases move through visible lanes based on deterministic domain rules.</p></Link>
-          <Link className={styles.card} href="/demo/retort" style={{ textDecoration: "none", color: "inherit" }}><h3>Final check</h3><p>Inspect pass, stale, and revoked release states in a simulated retort workflow.</p></Link>
+          <Link className={styles.card} href="/demo/retort" style={{ textDecoration: "none", color: "inherit" }}><h3>Final check</h3><p>Compare current and invalidated release states derived from synthetic cases.</p></Link>
           <Link className={styles.card} href="/demo/informant/preview" style={{ textDecoration: "none", color: "inherit" }}><h3>Requester preview</h3><p>Try the narrow, write-only channel without displaying case data.</p></Link>
           <Link className={styles.card} href="/demo/rules" style={{ textDecoration: "none", color: "inherit" }}><h3>Illustrative rules</h3><p>Review fictional draft packs and the proposed approval lifecycle.</p></Link>
           <Link className={styles.card} href="/demo/settings" style={{ textDecoration: "none", color: "inherit" }}><h3>Operations controls</h3><p>Explore local kill switches and deterministic template examples.</p></Link>

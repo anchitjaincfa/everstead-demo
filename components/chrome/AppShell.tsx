@@ -20,7 +20,7 @@ function NavIcon({ name }: Readonly<{ name: (typeof navItems)[number]["icon"] }>
 export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className={styles.shell}>
-      <a className={styles.skipLink} href="#main-content">Skip to case board</a>
+      <a className={styles.skipLink} href="#main-content">Skip to main content</a>
       <SyntheticBanner />
       <header className={styles.topbar}>
         <a className={styles.brand} href="/demo/" aria-label="Everstead demo home">
@@ -32,8 +32,8 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
       <div className={styles.workspace}>
         <aside className={styles.sidebar}>
           <nav aria-label="Workspace sections">
-            {navItems.map((item, index) => (
-              <a className={index === 0 ? styles.activeNav : undefined} href={item.href} key={item.label}>
+            {navItems.map((item) => (
+              <a href={item.href} key={item.label}>
                 <NavIcon name={item.icon} />
                 <span>{item.label}</span>
               </a>

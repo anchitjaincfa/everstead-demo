@@ -19,15 +19,6 @@ export function PageShell({ children }: { children: ReactNode }) {
   );
 }
 
-const demoLinks = [
-  ["Case board", "/demo"],
-  ["Final check", "/demo/retort"],
-  ["Requester preview", "/demo/informant/preview"],
-  ["Rules", "/demo/rules"],
-  ["Controls", "/demo/settings"],
-  ["Downtime", "/demo/downtime"],
-] as const;
-
 /** Content-only wrapper for routes already rendered inside the shared /demo shell. */
 export function DemoSurface({ children }: { children: ReactNode }) {
   return (
@@ -36,10 +27,6 @@ export function DemoSurface({ children }: { children: ReactNode }) {
       <p className={styles.inlineBoundary}>Synthetic demonstration. Recorded source labels are not independent verification, and no action on these pages changes an official record.</p>
     </div>
   );
-}
-
-export function DemoSubnav() {
-  return <nav className={styles.subnav} aria-label="Demo sections">{demoLinks.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}</nav>;
 }
 
 export function PageIntro({ eyebrow, title, description, flag = "Synthetic demonstration" }: { eyebrow: string; title: string; description: string; flag?: string }) {

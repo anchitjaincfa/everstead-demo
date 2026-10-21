@@ -28,7 +28,6 @@
 .sidebar nav { display: grid; gap: 5px; }
 .sidebar nav a { display: flex; align-items: center; gap: 11px; padding: 11px 12px; color: var(--muted); border-radius: 9px; font-size: 13px; font-weight: 620; text-decoration: none; }
 .sidebar nav a:hover { color: var(--ink); background: rgb(255 255 255 / 55%); }
-.sidebar nav a.activeNav { color: var(--evergreen); background: var(--evergreen-soft); }
 .sidebar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .systemBoundary { margin-top: auto; padding: 13px; color: var(--muted); background: rgb(255 255 255 / 42%); border: 1px solid var(--line); border-radius: 10px; }
 .systemBoundary strong { color: var(--ink); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
