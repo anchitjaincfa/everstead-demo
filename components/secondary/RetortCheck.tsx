@@ -7,6 +7,7 @@ import {
   currentRelease,
   isReleaseReady,
   releaseIsCurrent,
+  selectCasesForPersona,
   selectLaneReason,
   type CaseFile,
   type TrackId,
@@ -44,11 +45,12 @@ export function RetortCheck() {
     return <section className={styles.workbench} aria-labelledby="retort-access-title"><div className={styles.workbenchHead}><div><h2 id="retort-access-title">Final check unavailable</h2><p>{personaLabel} access</p></div><span className={`${styles.pill} ${styles.pillWarn}`}>Desk-only view</span></div><p className={styles.notice}>The requester persona cannot view release candidates, evidence revisions, fingerprints, or other cases. Open the case board to view the associated synthetic request status.</p><div className={styles.actions}><Link className={styles.secondary} href="/demo">Return to request status</Link></div></section>;
   }
 
-  const currentCase = cases.find((item) => {
+  const personaCases = selectCasesForPersona(cases, persona, "demo-coordinator");
+  const currentCase = personaCases.find((item) => {
     const release = currentRelease(item);
-    return Boolean(release && release.status !== "invalidated" && isReleaseReady(item) && releaseIsCurrent(item, release));
+    return Boolean(release && isReleaseReady(item) && releaseIsCurrent(item, release));
   });
-  const invalidatedCase = cases.find((item) => !item.archivedAt && currentRelease(item)?.status === "invalidated");
+  const invalidatedCase = personaCases.find((item) => !item.archivedAt && currentRelease(item)?.status === "invalidated");
   const available = [
     ...(currentCase ? [{ view: "current" as const, caseFile: currentCase }] : []),
     ...(invalidatedCase ? [{ view: "invalidated" as const, caseFile: invalidatedCase }] : []),
@@ -56,7 +58,7 @@ export function RetortCheck() {
   const selected = available.find((item) => item.view === requestedView) ?? available[0];
 
   if (!selected) {
-    return <section className={styles.workbench} aria-labelledby="retort-empty-title"><div className={styles.workbenchHead}><div><h2 id="retort-empty-title">No release state to inspect</h2><p>{personaLabel} · active demo workspace</p></div><span className={`${styles.pill} ${styles.pillWarn}`}>No candidate</span></div><p className={styles.notice}>The current workspace has no release that is both current and release-ready, and no invalidated release in history. Update a synthetic case or reset the demo to restore an example.</p><div className={styles.actions}><Link className={styles.secondary} href="/demo">Open case board</Link></div></section>;
+    return <section className={styles.workbench} aria-labelledby="retort-empty-title"><div className={styles.workbenchHead}><div><h2 id="retort-empty-title">No release state to inspect</h2><p>{personaLabel} · active demo workspace</p></div><span className={`${styles.pill} ${styles.pillWarn}`}>No candidate</span></div><p className={styles.notice}>The cases visible to this persona have no release that is both current and release-ready, and no latest release with an invalidated status. Update a synthetic case or reset the demo to restore an example.</p><div className={styles.actions}><Link className={styles.secondary} href="/demo">Open case board</Link></div></section>;
   }
 
   const { view, caseFile } = selected;
